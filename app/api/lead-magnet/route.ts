@@ -10,8 +10,8 @@ export async function POST(req: NextRequest) {
   try {
     const { name, email, phone, utmSource, utmMedium, utmCampaign } = await req.json()
 
-    if (!name || !email) {
-      return NextResponse.json({ error: "Nome e email são obrigatórios" }, { status: 400 })
+    if (!name || !email || !phone) {
+      return NextResponse.json({ error: "Nome, email e WhatsApp são obrigatórios" }, { status: 400 })
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -23,14 +23,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Dados inválidos" }, { status: 400 })
     }
 
-    // Telefone é opcional; quando presente, precisa ter 10-11 dígitos (fixo/celular BR)
-    let phoneClean: string | null = null
-    if (phone) {
-      const digits = String(phone).replace(/\D/g, "")
-      if (digits.length < 10 || digits.length > 11) {
-        return NextResponse.json({ error: "Telefone inválido" }, { status: 400 })
-      }
-      phoneClean = digits
+    // WhatsApp obrigatório: 10-11 dígitos (fixo/celular BR)
+    const phoneClean = String(phone).replace(/\D/g, "")
+    if (phoneClean.length < 10 || phoneClean.length > 11) {
+      return NextResponse.json({ error: "Telefone inválido" }, { status: 400 })
     }
 
     const trimUtm = (v: unknown) => (v ? String(v).slice(0, 200) : null)
@@ -39,7 +35,7 @@ export async function POST(req: NextRequest) {
       {
         name: String(name).trim(),
         email: String(email).trim().toLowerCase(),
-        ...(phoneClean ? { phone: phoneClean } : {}),
+        phone: phoneClean,
         material: "checklist_desperdicio",
         utm_source: trimUtm(utmSource),
         utm_medium: trimUtm(utmMedium),

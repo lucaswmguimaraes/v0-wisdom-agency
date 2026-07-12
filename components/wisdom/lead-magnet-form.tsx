@@ -33,6 +33,15 @@ export function LeadMagnetForm() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+
+    // WhatsApp obrigatório: 10-11 dígitos (fixo/celular BR)
+    const phoneDigits = phone.replace(/\D/g, "")
+    if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+      setState("error")
+      setErrorMsg("Informe um WhatsApp válido com DDD, ex.: (15) 99999-9999.")
+      return
+    }
+
     setState("loading")
     setErrorMsg("")
 
@@ -166,8 +175,7 @@ export function LeadMagnetForm() {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="lm-phone" className="text-sm font-medium text-foreground">
-          WhatsApp{" "}
-          <span className="text-muted-foreground font-normal">(opcional)</span>
+          WhatsApp
         </label>
         <input
           id="lm-phone"
@@ -175,6 +183,7 @@ export function LeadMagnetForm() {
           type="tel"
           inputMode="tel"
           autoComplete="tel"
+          required
           value={phone}
           onChange={(e) => setPhone(formatPhoneBR(e.target.value))}
           placeholder="(15) 99999-9999"
