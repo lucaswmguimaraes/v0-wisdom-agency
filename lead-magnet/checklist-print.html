@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Checklist: os 12 pontos onde contas de R$20k+/mês desperdiçam verba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+<style>
+  /* ── Fonte de verdade: brand-guide.md — dark #0B0F14, Inter, acento #3B82F6 ── */
+  :root {
+    --ink: #0B0F14;
+    --bg-deep: #07090D;
+    --surface-1: #10151C;
+    --surface-2: #161C25;
+    --border: #1F2732;
+    --border-strong: #2A3340;
+    --fg-1: #F7F9FC;
+    --fg-2: #C7D0DC;
+    --fg-3: #8A94A6;
+    --fg-4: #5A6576;
+    --blue: #3B82F6;
+    --blue-300: #93C5FD;
+    --success: #22C55E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  html, body { background: var(--ink); font-family: 'Inter', system-ui, sans-serif; color: var(--fg-2); }
+
+  @page { size: A4; margin: 0; }
+
+  .page {
+    width: 210mm;
+    height: 296.5mm;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    padding: 18mm 16mm 16mm;
+    display: flex;
+    flex-direction: column;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  /* hairline azul no topo — assinatura visual da marca */
+  .page::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), rgba(59,130,246,0.05));
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10mm;
+  }
+  .brand-badge { display: flex; align-items: center; gap: 9px; }
+  .brand-badge .pip {
+    width: 5px; height: 5px; border-radius: 999px;
+    background: var(--blue);
+    box-shadow: 0 0 8px rgba(59,130,246,0.6);
+  }
+  .brand-badge span {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--fg-3);
+  }
+  .brand-meta {
+    font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-4);
+  }
+
+  .page-footer {
+    margin-top: auto;
+    padding-top: 5mm;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-4);
+  }
+  .page-footer .num b { color: var(--blue); font-weight: 600; }
+
+  /* ── Capa ── */
+  .cover { justify-content: flex-start; }
+  .cover .glow {
+    position: absolute; top: -120px; left: -80px;
+    width: 520px; height: 420px;
+    background: radial-gradient(closest-side, rgba(59,130,246,0.22), transparent 70%);
+    pointer-events: none;
+  }
+  .cover-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--blue);
+    margin: 26mm 0 10mm;
+  }
+  .cover-eyebrow::before { content: ""; width: 42px; height: 1px; background: var(--blue); }
+  .cover h1 {
+    font-size: 46px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.06;
+    color: var(--fg-1); max-width: 165mm;
+  }
+  .cover h1 .accent { color: var(--blue); }
+  .cover .sub {
+    margin-top: 9mm; font-size: 15px; line-height: 1.6; color: var(--fg-3); max-width: 150mm;
+  }
+  .cover .sub b { color: var(--fg-2); font-weight: 600; }
+
+  .cover-stats {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    margin-top: 14mm;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    overflow: hidden;
+  }
+  .cover-stat { padding: 8mm 7mm; border-right: 1px solid var(--border); }
+  .cover-stat:last-child { border-right: none; }
+  .cover-stat .value { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; color: var(--fg-1); }
+  .cover-stat .value.blue { color: var(--blue); }
+  .cover-stat .value.green { color: var(--success); }
+  .cover-stat .label { margin-top: 2mm; font-size: 10.5px; line-height: 1.5; color: var(--fg-3); }
+
+  .cover-author {
+    margin-top: 12mm;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .cover-author .who { font-size: 13px; color: var(--fg-2); line-height: 1.5; }
+  .cover-author .who b { color: var(--fg-1); font-weight: 600; }
+
+  /* ── Intro box na capa ── */
+  .howto {
+    margin-top: 10mm;
+    border-left: 2px solid var(--blue);
+    padding: 4mm 0 4mm 7mm;
+    font-size: 12.5px; line-height: 1.65; color: var(--fg-3);
+    max-width: 155mm;
+  }
+  .howto b { color: var(--fg-2); font-weight: 600; }
+
+  /* ── Pontos ── */
+  .point {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    padding: 8mm 9mm 7mm;
+    margin-bottom: 8mm;
+  }
+  .point-head { display: flex; align-items: baseline; gap: 6mm; margin-bottom: 5mm; }
+  .point-num {
+    font-size: 34px; font-weight: 800; letter-spacing: -0.03em;
+    color: var(--blue); flex-shrink: 0; min-width: 15mm;
+  }
+  .point-title {
+    font-size: 18.5px; font-weight: 700; letter-spacing: -0.015em;
+    line-height: 1.25; color: var(--fg-1);
+  }
+  .point-block { margin-bottom: 4mm; }
+  .point-block:last-of-type { margin-bottom: 0; }
+  .point-label {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em;
+    text-transform: uppercase; margin-bottom: 1.6mm;
+  }
+  .point-label.erro { color: var(--fg-4); }
+  .point-label.check { color: var(--blue-300); }
+  .point-label.custo { color: #FCD34D; }
+  .point-text { font-size: 12px; line-height: 1.62; color: var(--fg-2); }
+  .point-text b { color: var(--fg-1); font-weight: 600; }
+  .point-bridge {
+    margin-top: 4.5mm; padding-top: 3.5mm;
+    border-top: 1px solid var(--border);
+    font-size: 11px; font-style: italic; line-height: 1.55; color: var(--fg-3);
+  }
+  .point-bridge b { color: var(--blue-300); font-style: normal; font-weight: 600; }
+
+  /* ── Fechamento ── */
+  .closing { justify-content: center; }
+  .closing .glow {
+    position: absolute; bottom: -140px; right: -100px;
+    width: 560px; height: 460px;
+    background: radial-gradient(closest-side, rgba(59,130,246,0.20), transparent 70%);
+    pointer-events: none;
+  }
+  .closing h2 {
+    font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+    color: var(--fg-1); max-width: 160mm;
+  }
+  .closing h2 .accent { color: var(--blue); }
+  .closing .body { margin-top: 8mm; font-size: 14.5px; line-height: 1.7; color: var(--fg-3); max-width: 150mm; }
+  .closing .body b { color: var(--fg-2); font-weight: 600; }
+  .closing ul { margin: 7mm 0 0 5mm; }
+  .closing li { font-size: 13px; line-height: 2; color: var(--fg-2); }
+  .closing li::marker { color: var(--blue); }
+  .closing .cta-box {
+    margin-top: 12mm;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--surface-2);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    padding: 9mm 10mm;
+    max-width: 160mm;
+  }
+  .closing .cta-box .cta-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--blue); margin-bottom: 3mm;
+  }
+  .closing .cta-box .cta-url {
+    font-size: 17px; font-weight: 700; color: var(--fg-1); letter-spacing: -0.01em;
+  }
+  .closing .cta-box .cta-note { margin-top: 2.5mm; font-size: 11.5px; color: var(--fg-3); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ CAPA ═══════════ -->
+<div class="page cover">
+  <div class="glow"></div>
+  <div class="brand-row">
+    <div class="brand-badge">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <path d="M3 5L8 21L12 11L16 21L20 5" stroke="#F7F9FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5L23 12L26 5" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Wisdom&nbsp;/&nbsp;Agency</span>
+    </div>
+    <div class="brand-meta">Checklist · Mídia paga · 2026</div>
+  </div>
+
+  <div class="cover-eyebrow">Material gratuito</div>
+  <h1>Os 12 pontos onde contas de R$20k+/mês <span class="accent">desperdiçam verba</span></h1>
+  <p class="sub">
+    Cada ponto tem uma verificação de <b>2 minutos que você faz na própria conta</b> — sem ferramenta paga,
+    sem depender de ninguém. Escrito por quem gerencia mídia paga de verdade, não por quem vende curso.
+  </p>
+
+  <div class="cover-stats">
+    <div class="cover-stat">
+      <div class="value blue">+329%</div>
+      <div class="label">de leads em 4 meses numa conta que assumimos — sem aumentar budget</div>
+    </div>
+    <div class="cover-stat">
+      <div class="value green">-65%</div>
+      <div class="label">de custo por lead no mesmo período, na mesma conta</div>
+    </div>
+    <div class="cover-stat">
+      <div class="value">R$1M+</div>
+      <div class="label">por mês em mídia gerenciada em operação contínua</div>
+    </div>
+  </div>
+
+  <div class="howto">
+    <b>Como usar:</b> reserve 30 minutos, abra o Gerenciador de Anúncios (Meta) e o Google Ads,
+    e percorra os 12 pontos na ordem. Marque os que falharem. Se 3 ou mais falharem,
+    sua conta está financiando o aprendizado de outra pessoa.
+  </div>
+
+  <div class="cover-author">
+    <p class="who">
+      <b>Lucas Guimarães</b> — especialista em growth marketing, 5+ anos em performance.<br/>
+      Wisdom Agency · Sorocaba, SP · wisdom-agency.vercel.app
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>Wisdom Agency · Lucas Guimarães</span>
+    <span class="num"><b>01</b> — 08</span>
+  </div>
+</div>
+
+<!-- ═══════════ PÁGINA 2 — PONTOS 1–2 ═══════════ -->
+<div class="page">
+  <div class="brand-row">
+    <div class="brand-badge">
+      <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+        <path d="M3 5L8 21L12 11L16 21L20 5" stroke="#F7F9FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5L23 12L26 5" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Wisdom&nbsp;/&nbsp;Agency</span>
+    </div>
+    <div class="brand-meta">Rastreamento e otimização</div>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">01</div>
+      <div class="point-title">Conversões duplicadas — Pixel e CAPI contando o mesmo lead 2 vezes</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">Pixel no navegador e API de Conversões no servidor enviando o mesmo evento <b>sem event_id compartilhado</b>. O Meta registra 2 conversões onde houve 1. Seu CPL aparente é metade do real — e toda decisão de escala em cima dele está errada.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Gerenciador de Eventos → seu pixel → clique no evento Lead → aba de detalhes. Se aparecem eventos de "Navegador" e "Servidor" sem percentual de desduplicação, está duplicando.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">Orçamento escalado com base num CPL fictício. Quando a conta cresce, o desperdício cresce junto — proporcionalmente.</p>
+    </div>
+    <p class="point-bridge">É o primeiro item que abro em toda auditoria — e o mais comum. <b>No diagnóstico gratuito de 30 min, verifico a desduplicação da sua conta ao vivo.</b></p>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">02</div>
+      <div class="point-title">Campanha otimizando para o evento errado</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">Campanha otimizando para visualização de página, clique ou um evento genérico — em vez do evento que vira receita (lead qualificado, compra). O algoritmo entrega exatamente o que você pede: <b>se você pede cliques, ele acha gente que clica em tudo</b>.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Gerenciador de Anúncios → nível de conjunto → coluna "Evento de conversão". Pergunta honesta: esse evento é o mais próximo do dinheiro que tem volume suficiente (±50/semana)? Já vi conta gastar budget otimizando para um evento que <b>nunca havia disparado</b>.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">30–60% do budget entregue a um público de curiosos. Métricas de clique bonitas, funil vazio.</p>
+    </div>
+    <p class="point-bridge">Escolher o evento certo depende do volume real da sua conta — não existe regra única. <b>No diagnóstico, defino qual evento sua conta deveria otimizar hoje.</b></p>
+  </div>
+
+  <div class="page-footer">
+    <span>Checklist · Os 12 pontos do desperdício</span>
+    <span class="num"><b>02</b> — 08</span>
+  </div>
+</div>
+
+<!-- ═══════════ PÁGINA 3 — PONTOS 3–4 ═══════════ -->
+<div class="page">
+  <div class="brand-row">
+    <div class="brand-badge">
+      <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+        <path d="M3 5L8 21L12 11L16 21L20 5" stroke="#F7F9FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5L23 12L26 5" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Wisdom&nbsp;/&nbsp;Agency</span>
+    </div>
+    <div class="brand-meta">Entrega e estrutura — Meta</div>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">03</div>
+      <div class="point-title">Placements automáticos despejando verba em posicionamento vazio</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">Posicionamentos automáticos (Advantage+) mandam a verba para onde o clique é mais barato — Reels e Audience Network — não para onde a conversão acontece. CPC de R$0,25 e CTR de 7% parecem ótimos até você perceber que <b>ninguém converte</b>.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Gerenciador de Anúncios → Detalhamento → Por veiculação → Posicionamento. Compare % do gasto vs. % das conversões por posicionamento. Gasto concentrado onde a conversão não está = vazamento encontrado.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">Numa auditoria recente: <b>98% do gasto em Reels</b>, centenas de cliques baratos, zero leads. As métricas de tráfego comemoravam; o caixa não.</p>
+    </div>
+    <p class="point-bridge">Placement certo depende do seu funil e do seu criativo. <b>No diagnóstico de 30 min, mostro onde sua verba está entregando de verdade.</b></p>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">04</div>
+      <div class="point-title">Campanhas fragmentadas — budget pulverizado que nunca sai do aprendizado</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">R$20k divididos em 8 campanhas e 15 conjuntos. Cada conjunto precisa de ±50 conversões/semana para sair da fase de aprendizado — pulverizado assim, <b>nenhum chega lá, nunca</b>. A conta inteira roda permanentemente em modo instável.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Nível de conjunto → coluna "Veiculação". Conte quantos dizem "Aprendizado limitado". Mais da metade? Sua estrutura está sabotando seu budget.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">CPL cronicamente 20–40% mais alto. Conjuntos em aprendizado limitado convertem mais caro e oscilam mais — para sempre.</p>
+    </div>
+    <p class="point-bridge">Consolidar sem perder segmentação é a parte difícil. <b>No diagnóstico, desenho a estrutura mínima que o seu budget sustenta.</b></p>
+  </div>
+
+  <div class="page-footer">
+    <span>Checklist · Os 12 pontos do desperdício</span>
+    <span class="num"><b>03</b> — 08</span>
+  </div>
+</div>
+
+<!-- ═══════════ PÁGINA 4 — PONTOS 5–6 ═══════════ -->
+<div class="page">
+  <div class="brand-row">
+    <div class="brand-badge">
+      <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+        <path d="M3 5L8 21L12 11L16 21L20 5" stroke="#F7F9FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5L23 12L26 5" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Wisdom&nbsp;/&nbsp;Agency</span>
+    </div>
+    <div class="brand-meta">Público e criativo — Meta</div>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">05</div>
+      <div class="point-title">Público frio sem exclusão de quem já converteu</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">Campanha de aquisição impactando clientes atuais e leads que já converteram. Você está <b>pagando CPM de prospecção para falar com quem já disse sim</b>.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Conjunto de anúncios → Público → seção "Excluir". Não existe público personalizado de clientes/convertidos excluído? Falhou. Bônus: pergunte a um cliente atual se ele viu seu anúncio essa semana.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">5–15% do budget de prospecção queimado em quem já converteu — todos os meses, silenciosamente.</p>
+    </div>
+    <p class="point-bridge">A exclusão certa depende de como seus eventos e listas estão configurados. <b>É um dos itens do diagnóstico gratuito de 30 min.</b></p>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">06</div>
+      <div class="point-title">Criativos quase idênticos competindo entre si</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">4 variações do mesmo visual no mesmo conjunto. O leilão suprime anúncios similares: <b>1 criativo concentra a entrega e os outros nunca são testados de verdade</b>. Você acha que está testando; está só pagando mais caro pelo mesmo anúncio.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Nível de anúncio → ordene por "Valor gasto". Se 1 anúncio tem 75%+ do gasto e os demais receberam migalhas, não há teste acontecendo.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">Vi de perto: 1 anúncio levou <b>76% da entrega</b>; os outros 3 ficaram com R$6–10 cada. Fadiga chega, não há sucessor validado, CPL dispara.</p>
+    </div>
+    <p class="point-bridge">Testar exige variação real de ângulo, não de cor de fundo. <b>No diagnóstico, avalio se seus criativos estão competindo ou se complementando.</b></p>
+  </div>
+
+  <div class="page-footer">
+    <span>Checklist · Os 12 pontos do desperdício</span>
+    <span class="num"><b>04</b> — 08</span>
+  </div>
+</div>
+
+<!-- ═══════════ PÁGINA 5 — PONTOS 7–8 ═══════════ -->
+<div class="page">
+  <div class="brand-row">
+    <div class="brand-badge">
+      <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+        <path d="M3 5L8 21L12 11L16 21L20 5" stroke="#F7F9FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5L23 12L26 5" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Wisdom&nbsp;/&nbsp;Agency</span>
+    </div>
+    <div class="brand-meta">Busca — Google Ads</div>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">07</div>
+      <div class="point-title">Termos de busca sem negativação há 30+ dias</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">O relatório de termos de pesquisa ignorado. Correspondência ampla e de frase capturam busca irrelevante todos os dias — sem rotina de negativação, <b>o lixo acumula e vira linha permanente do orçamento</b>.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Google Ads → Palavras-chave → Termos de pesquisa → ordene por custo → leia os 20 primeiros. Todos têm intenção de compra? Depois: Histórico de alterações → filtre por palavra-chave negativa. Última adição há mais de 30 dias = ninguém está olhando.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">Nas contas que assumo, é comum encontrar <b>15–30% do gasto de Search em termos que nunca deveriam ter acionado o anúncio</b>.</p>
+    </div>
+    <p class="point-bridge">Negativar bem exige ler intenção, não só bloquear palavra. <b>No diagnóstico, listo os termos que estão drenando sua conta hoje.</b></p>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">08</div>
+      <div class="point-title">Correspondência ampla sem estratégia de lance e sinal</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">Broad match ligado com lance manual ou "maximizar cliques", sem conversões confiáveis alimentando o sistema. Correspondência ampla só funciona guiada por lances inteligentes + dado de conversão limpo. Sem isso, <b>é um cheque em branco para o Google</b>.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Palavras-chave → coluna "Tipo de correspondência". Cruze com Configurações da campanha → Estratégia de lances. Ampla + maximizar cliques (ou lance manual) = alerta vermelho imediato.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">A conta compra tráfego genérico em escala. Combinado com o ponto 7, é o vazamento mais caro do Google Ads.</p>
+    </div>
+    <p class="point-bridge">Ampla, frase ou exata — a resposta certa muda por termo, não por conta. <b>No diagnóstico, reviso o match type dos seus termos de maior gasto.</b></p>
+  </div>
+
+  <div class="page-footer">
+    <span>Checklist · Os 12 pontos do desperdício</span>
+    <span class="num"><b>05</b> — 08</span>
+  </div>
+</div>
+
+<!-- ═══════════ PÁGINA 6 — PONTOS 9–10 ═══════════ -->
+<div class="page">
+  <div class="brand-row">
+    <div class="brand-badge">
+      <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+        <path d="M3 5L8 21L12 11L16 21L20 5" stroke="#F7F9FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5L23 12L26 5" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Wisdom&nbsp;/&nbsp;Agency</span>
+    </div>
+    <div class="brand-meta">Pós-clique e atribuição</div>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">09</div>
+      <div class="point-title">Landing page sem correspondência de mensagem com o anúncio</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">O anúncio promete uma coisa, a página fala de outra. O lead clicou por uma promessa específica e tem 3 segundos para reencontrá-la — se não encontra, volta para o feed. <b>Bounce alto raramente é "tráfego ruim"; quase sempre é quebra de mensagem</b>.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Abra seu anúncio de maior gasto e a página de destino dele, lado a lado, <b>no celular</b>. A headline da página repete a promessa do anúncio? O CTA pede a mesma ação? Se hesitou, o lead também hesita.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">Taxa de conversão 2–3× menor no mesmo tráfego. Já diagnostiquei conta com centenas de cliques pagos e zero leads — o problema era a página, não o anúncio.</p>
+    </div>
+    <p class="point-bridge">Consertar a página costuma ser mais barato que trocar de campanha. <b>No diagnóstico, avalio anúncio + página como um funil só.</b></p>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">10</div>
+      <div class="point-title">UTM inconsistente — atribuição cega no analytics</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">Cada campanha com padrão de UTM diferente — ou sem UTM. O GA4 encaixota tudo em "direct" e "(not set)", e a decisão de onde investir vira <b>achismo com planilha</b>.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">GA4 → Aquisição de tráfego: quanto do seu tráfego é "direct"/"(not set)"? Acima de 20–30% numa conta que roda pago = atribuição cega. Depois abra a URL final de 3 anúncios e compare o padrão de utm_source, utm_medium e utm_campaign.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">O canal que parece pior pode ser o que mais converte. Sem UTM consistente, você corta o canal errado e escala o errado.</p>
+    </div>
+    <p class="point-bridge">Uma convenção de UTM cabe numa linha de documento — e muda tudo. <b>No diagnóstico, entrego o padrão que uso nas contas que gerencio.</b></p>
+  </div>
+
+  <div class="page-footer">
+    <span>Checklist · Os 12 pontos do desperdício</span>
+    <span class="num"><b>06</b> — 08</span>
+  </div>
+</div>
+
+<!-- ═══════════ PÁGINA 7 — PONTOS 11–12 ═══════════ -->
+<div class="page">
+  <div class="brand-row">
+    <div class="brand-badge">
+      <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+        <path d="M3 5L8 21L12 11L16 21L20 5" stroke="#F7F9FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5L23 12L26 5" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Wisdom&nbsp;/&nbsp;Agency</span>
+    </div>
+    <div class="brand-meta">Gestão e rotina</div>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">11</div>
+      <div class="point-title">Relatório sem CPL/CAC por canal — métrica de vaidade no lugar de custo</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">Relatório mensal cheio de impressões, cliques, CTR e um ROAS agregado — e nenhuma resposta para a única pergunta que importa: <b>quanto custa um cliente, por canal?</b> Métrica de vaidade decorando slide.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Abra o último relatório que você recebeu. Consegue apontar o CPL do Google vs. o do Meta no mês passado em menos de 30 segundos? Se não consegue, o relatório é decorativo.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">Canais ruins sobrevivem por meses porque ninguém enxerga o custo real por lead. Corte errado, escala errada, verba parada.</p>
+    </div>
+    <p class="point-bridge">Relatório bom cabe numa tela e responde "onde está caro e por quê". <b>No diagnóstico, te mostro o modelo que uso com meus clientes.</b></p>
+  </div>
+
+  <div class="point">
+    <div class="point-head">
+      <div class="point-num">12</div>
+      <div class="point-title">Nenhuma rotina semanal de otimização documentada</div>
+    </div>
+    <div class="point-block">
+      <div class="point-label erro">O erro</div>
+      <p class="point-text">A conta é "gerenciada", mas ninguém sabe dizer o que foi otimizado na semana passada. Sem rotina escrita — negativação, análise de termos, rotação de criativo, revisão de budget — <b>otimização vira evento aleatório</b>, não processo.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label check">Verifique em 2 min</div>
+      <p class="point-text">Pergunte a quem gerencia sua conta: "o que mudou nos últimos 7 dias e por quê?" Enquanto espera a resposta, abra o Histórico de alterações (Google e Meta) — ele mostra a resposta verdadeira.</p>
+    </div>
+    <div class="point-block">
+      <div class="point-label custo">O custo de ignorar</div>
+      <p class="point-text">A conta deriva. Os 11 pontos anteriores não aparecem de uma vez — eles se acumulam justamente onde não existe rotina. <b>Este ponto é a raiz de todos os outros.</b></p>
+    </div>
+    <p class="point-bridge">Rotina é o que separa gestão de terceirização de culpa. <b>No diagnóstico de 30 min, você sai sabendo exatamente o que deveria acontecer na sua conta toda semana.</b></p>
+  </div>
+
+  <div class="page-footer">
+    <span>Checklist · Os 12 pontos do desperdício</span>
+    <span class="num"><b>07</b> — 08</span>
+  </div>
+</div>
+
+<!-- ═══════════ PÁGINA 8 — FECHAMENTO ═══════════ -->
+<div class="page closing">
+  <div class="glow"></div>
+  <div class="brand-row">
+    <div class="brand-badge">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <path d="M3 5L8 21L12 11L16 21L20 5" stroke="#F7F9FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5L23 12L26 5" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Wisdom&nbsp;/&nbsp;Agency</span>
+    </div>
+    <div class="brand-meta">Próximo passo</div>
+  </div>
+
+  <h2>Quantos pontos falharam na <span class="accent">sua conta?</span></h2>
+  <p class="body">
+    <b>0 a 2:</b> sua operação está acima da média. Vale revisar por trimestre.<br/>
+    <b>3 a 5:</b> há desperdício real acontecendo agora. Priorize os pontos 1, 2 e 3 esta semana.<br/>
+    <b>6 ou mais:</b> sua conta está financiando o aprendizado de alguém. Cada mês custa uma fração relevante do budget.
+  </p>
+  <p class="body">
+    Se você quiser um segundo par de olhos, eu faço um <b>diagnóstico gratuito de 30 minutos</b> na sua conta:
+  </p>
+  <ul>
+    <li>Analiso sua conta ao vivo, com você na tela</li>
+    <li>Você sai com os 3 maiores pontos de desperdício — por escrito</li>
+    <li>Sem pitch de venda. Se fizer sentido trabalharmos juntos, você me diz</li>
+  </ul>
+
+  <div class="cta-box">
+    <div class="cta-label">Agendar diagnóstico gratuito</div>
+    <div class="cta-url">calendar.app.google/gJQpUtKWw1Gr68iz5</div>
+    <p class="cta-note">Ou me escreva direto · lucaswmguimaraes@gmail.com</p>
+  </div>
+
+  <div class="page-footer">
+    <span>Wisdom Agency · Lucas Guimarães · wisdom-agency.vercel.app</span>
+    <span class="num"><b>08</b> — 08</span>
+  </div>
+</div>
+
+</body>
+</html>
