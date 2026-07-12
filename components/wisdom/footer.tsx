@@ -52,7 +52,12 @@ export function Footer() {
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
           <span>&copy; 2026 Wisdom Agency &middot; Lucas Guimarães</span>
-          <span>Sorocaba, SP &middot; Remote-first</span>
+          <div className="flex items-center gap-6">
+            <Link href="/privacidade" className="hover:text-foreground transition-colors">
+              Política de privacidade
+            </Link>
+            <span>Sorocaba, SP &middot; Remote-first</span>
+          </div>
         </div>
       </div>
     </footer>

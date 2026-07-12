@@ -298,7 +298,13 @@ export function ContactForm() {
           {state === "loading" ? "Enviando..." : "Agendar call"}
           {state !== "loading" && <ArrowRight className="ml-2 h-4 w-4" />}
         </Button>
-        <p className="text-xs" style={{ color: "var(--fg-4)" }}>Resposta em até 24h. Sem spam.</p>
+        <p className="text-xs" style={{ color: "var(--fg-4)" }}>
+          Resposta em até 24h. Sem spam. Ao enviar, você concorda com a{" "}
+          <a href="/privacidade" className="underline hover:text-foreground" style={{ color: "var(--fg-3)" }}>
+            política de privacidade
+          </a>
+          .
+        </p>
       </div>
     </form>
   )
