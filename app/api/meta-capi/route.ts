@@ -10,7 +10,7 @@ function sha256(value: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const { eventName = "Lead", name, email, phone, spend, sourceUrl, clientIp, clientUserAgent, fbp, fbc } = await req.json()
+    const { eventName = "Lead", eventId, contentName, contentCategory, name, email, phone, spend, sourceUrl, clientIp, clientUserAgent, fbp, fbc } = await req.json()
 
     if (!email) {
       return NextResponse.json({ error: "email obrigatório" }, { status: 400 })
@@ -41,13 +41,15 @@ export async function POST(req: NextRequest) {
       data: [
         {
           event_name: eventName,
+          // event_id compartilhado com o Pixel (browser) para desduplicação no Meta
+          ...(eventId ? { event_id: String(eventId).slice(0, 100) } : {}),
           event_time: Math.floor(Date.now() / 1000),
-          event_source_url: sourceUrl || "https://wisdomagency.com.br",
+          event_source_url: sourceUrl || "https://wisdom-agency.vercel.app",
           action_source: "website",
           user_data: userData,
           custom_data: {
-            content_name: "Diagnóstico gratuito",
-            content_category: "contact_form",
+            content_name: contentName ? String(contentName).slice(0, 100) : "Diagnóstico gratuito",
+            content_category: contentCategory ? String(contentCategory).slice(0, 100) : "contact_form",
             ...(spend ? { spend_range: spend } : {}),
           },
         },
