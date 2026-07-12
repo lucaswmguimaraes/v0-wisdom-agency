@@ -81,7 +81,8 @@ export function LeadMagnetForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          eventName: "Lead",
+          // CompleteRegistration = download do material; "Lead" fica reservado ao form principal (pedido de diagnóstico)
+          eventName: "CompleteRegistration",
           eventId,
           contentName: "checklist_desperdicio",
           contentCategory: "lead_magnet",
