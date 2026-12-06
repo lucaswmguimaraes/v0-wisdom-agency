@@ -7,5 +7,5 @@
   <polygon points="146.3,14.0 175.3,14.0 166.6,32.9" fill="#3B82F6"/>
   <text x="209.3" y="72" font-family="Geist, 'Space Grotesk', Inter, system-ui, sans-serif" font-size="70" font-weight="700" letter-spacing="-2.2" fill="#0B0F14">wisdom</text>
   <rect x="471.3" y="58" width="14" height="14" fill="#3B82F6"/>
-  <text x="213.3" y="108" font-family="Geist, 'Space Grotesk', Inter, system-ui, sans-serif" font-size="25" font-weight="500" letter-spacing="13" fill="#8A94A6">agency</text>
+  <text x="212.3" y="112" font-family="Geist, 'Space Grotesk', Inter, system-ui, sans-serif" font-size="34" font-weight="500" letter-spacing="9.5" fill="#8A94A6">agency</text>
 </svg>

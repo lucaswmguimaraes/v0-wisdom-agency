@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://wisdom-agency.vercel.app'),
   title: 'Wisdom Agency — Performance Marketing & IA Aplicada',
   description: 'Gestão de mídia paga para empresas B2B e DTC. R$20M+ gerenciados ao longo da carreira. Cases reais: +329% leads, +85% receita. Lucas Guimarães — Growth Marketing Specialist.',
   openGraph: {
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     description: 'Gestão de mídia paga para empresas B2B e DTC. R$20M+ gerenciados.',
     type: 'website',
     locale: 'pt_BR',
-    url: 'https://wisdomagency.com.br',
+    url: 'https://wisdom-agency.vercel.app',
     images: [{
       url: '/og-image.png',
       width: 1200,

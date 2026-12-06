@@ -31,7 +31,7 @@ export function Logo({ variant = "lockup", className }: LogoProps) {
         wisdom
       </text>
       <rect x="471.3" y="58" width="14" height="14" fill="#3B82F6" />
-      <text x="213.3" y="108" fontFamily={FONT} fontSize="27" fontWeight="500" letterSpacing="12" fill="#8A94A6">
+      <text x="212.3" y="112" fontFamily={FONT} fontSize="34" fontWeight="500" letterSpacing="9.5" fill="#8A94A6">
         agency
       </text>
     </svg>
