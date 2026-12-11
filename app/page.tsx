@@ -1,6 +1,19 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Target, Bot, Layers, Check, Minus } from "lucide-react"
+import {
+  ArrowRight,
+  Target,
+  Bot,
+  Layers,
+  Check,
+  Minus,
+  LayoutDashboard,
+  Coins,
+  ListChecks,
+  ServerCog,
+  Sparkles,
+  Linkedin,
+} from "lucide-react"
 import { Header } from "@/components/wisdom/header"
 import { Footer } from "@/components/wisdom/footer"
 import { ContactForm } from "@/components/wisdom/contact-form"
@@ -9,6 +22,7 @@ import { FloatingDashboard } from "@/components/wisdom/floating-dashboard"
 import { Marquee } from "@/components/wisdom/marquee"
 import { WhatsAppCta, EmailCta } from "@/components/wisdom/contact-cta"
 import { Enhancements } from "@/components/wisdom/enhancements"
+import { Carousel } from "@/components/wisdom/carousel"
 import { ctaLabels } from "@/lib/site-config"
 
 /* ── Data ── */
@@ -17,8 +31,7 @@ const BRANDS: { name: string; src?: string; w?: number }[] = [
   { name: "Nonno", src: "/brands/nonno.webp", w: 306 },
   { name: "Escola Brasileira do Cuidador", src: "/brands/ebc.webp", w: 299 },
   { name: "Jerzzy Stock", src: "/brands/jerzzy.webp", w: 265 },
-  // Sem arquivo de logo ainda: aparece como wordmark até chegar o arquivo
-  { name: "Mestre da Obra" },
+  { name: "Mestre da Obra", src: "/brands/mestre-da-obra.webp", w: 330 },
 ]
 
 const SERVICES = [
@@ -119,6 +132,7 @@ const CASES: Case[] = [
 
 const BUILDS = [
   {
+    icon: <LayoutDashboard className="h-5 w-5" />,
     title: "Painel de growth ao vivo",
     desc: "Mídia, GA4 e CRM lidos todo dia, com comparação ano a ano e alertas por regra. O relatório do dia 5 deixa de existir.",
     stat: "92% · 13%",
@@ -126,24 +140,28 @@ const BUILDS = [
     span: "wide",
   },
   {
+    icon: <Coins className="h-5 w-5" />,
     title: "Venda por campanha",
     desc: "O status do CRM cruzado com o investimento: ROAS e CPA reais por campanha, não por lead.",
     stat: "CRM × mídia",
     statLabel: "ROAS e CPA reais, campanha a campanha",
   },
   {
+    icon: <ListChecks className="h-5 w-5" />,
     title: "Motor de recomendações",
     desc: "Fila priorizada (negativar termo, pausar criativo, realocar verba). Você aprova e a ação roda na conta, com tudo registrado.",
     stat: "6",
     statLabel: "travas de segurança antes de qualquer ação",
   },
   {
+    icon: <ServerCog className="h-5 w-5" />,
     title: "Tracking server-side",
     desc: "Pixel, CAPI e Enhanced Conversions com desduplicação por evento, para o algoritmo aprender com conversão real.",
     stat: "CAPI",
     statLabel: "validado ao vivo, ponta a ponta",
   },
   {
+    icon: <Sparkles className="h-5 w-5" />,
     title: "Agentes de IA especializados",
     desc: "Um sistema próprio de agentes que roda auditoria, plano de mídia, criativo e relatório, com portões de qualidade.",
     stat: "100+",
@@ -249,6 +267,7 @@ const orgJsonLd = {
     name: "Lucas Guimarães",
     jobTitle: "Growth Marketing Specialist",
     image: "https://wisdom-agency.vercel.app/lucas-guimaraes.webp",
+    sameAs: ["https://www.linkedin.com/in/lucas-william-martins-guimaraes/"],
   },
   knowsAbout: [
     "Google Ads",
@@ -385,14 +404,10 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="v3-bento">
-              {SERVICES.map((s, i) => (
-                <article
-                  key={s.title}
-                  className="wa-spot v3-card"
-                  data-reveal
-                  style={{ transitionDelay: `${i * 70}ms` }}
-                >
+            <div data-reveal>
+            <Carousel label="Serviços" variant="services">
+              {SERVICES.map((s) => (
+                <article key={s.title} className="wa-spot v3-card">
                   <div className="v3-card__icon">{s.icon}</div>
                   <h3 className="v3-h3">{s.title}</h3>
                   <p className="v3-card__desc">{s.desc}</p>
@@ -410,6 +425,7 @@ export default function LandingPage() {
                   </p>
                 </article>
               ))}
+            </Carousel>
             </div>
           </div>
         </section>
@@ -428,14 +444,10 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="v3-cases">
-              {CASES.map((c, i) => (
-                <article
-                  key={c.title}
-                  className={`wa-spot v3-case ${c.featured ? "v3-case--featured" : ""} ${i === CASES.length - 1 ? "v3-case--full" : ""}`}
-                  data-reveal
-                  style={{ transitionDelay: `${(i % 3) * 70}ms` }}
-                >
+            <div data-reveal>
+            <Carousel label="Cases" variant="cases">
+              {CASES.map((c) => (
+                <article key={c.title} className={`wa-spot v3-case ${c.featured ? "v3-case--featured" : ""}`}>
                   {c.featured && <span className="v3-beam" aria-hidden="true" />}
                   <span className="v3-case__tag">{c.tag}</span>
                   <h3 className="v3-case__title">{c.title}</h3>
@@ -450,6 +462,7 @@ export default function LandingPage() {
                   </dl>
                 </article>
               ))}
+            </Carousel>
             </div>
 
             <div style={{ marginTop: 32 }} data-reveal>
@@ -481,7 +494,12 @@ export default function LandingPage() {
                   data-reveal
                   style={{ transitionDelay: `${(i % 3) * 70}ms` }}
                 >
-                  <p className="v3-build__stat">{b.stat}</p>
+                  <div className="v3-build__top">
+                    <p className="v3-build__stat">{b.stat}</p>
+                    <span className="v3-card__icon" aria-hidden="true">
+                      {b.icon}
+                    </span>
+                  </div>
                   <p className="v3-build__statlabel">{b.statLabel}</p>
                   <h3 className="v3-h3">{b.title}</h3>
                   <p className="v3-card__desc">{b.desc}</p>
@@ -528,6 +546,16 @@ export default function LandingPage() {
                     <dd>no maior time liderado</dd>
                   </div>
                 </dl>
+                <a
+                  href="https://www.linkedin.com/in/lucas-william-martins-guimaraes/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="v3-founder__linkedin"
+                >
+                  <Linkedin className="h-4 w-4" aria-hidden="true" />
+                  Ver perfil no LinkedIn
+                  <span className="sr-only"> (abre em nova aba)</span>
+                </a>
               </div>
             </div>
           </div>
