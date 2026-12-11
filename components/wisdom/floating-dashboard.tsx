@@ -51,7 +51,7 @@ export function FloatingDashboard() {
           <div className="fd-dot" />
           <div className="fd-dot" />
           <div className="fd-dot" />
-          <span className="fd-main__title">wisdom · performance</span>
+          <span className="fd-main__title">wisdom · conta ilustrativa</span>
         </div>
         <div className="fd-main__body">
           <div className="fd-metric">
@@ -99,7 +99,7 @@ export function FloatingDashboard() {
 
       {/* Floating metric card */}
       <div className="fd-metric-card">
-        <span className="fd-mc__label">CPL · Fintech B2B</span>
+        <span className="fd-mc__label">CPL · Healthtech</span>
         <span className="fd-mc__value">
           -65<span className="fd-mc__suffix">%</span>
         </span>

@@ -3,7 +3,7 @@ import { Header } from "@/components/wisdom/header"
 import { Footer } from "@/components/wisdom/footer"
 
 export const metadata: Metadata = {
-  title: "Política de privacidade — Wisdom Agency",
+  title: "Política de privacidade",
   description:
     "Como a Wisdom Agency coleta, usa e protege seus dados pessoais, em conformidade com a LGPD (Lei nº 13.709/2018).",
 }
@@ -54,7 +54,7 @@ export default function PrivacidadePage() {
           <h2 className={sectionTitle}>3. Para que usamos os dados</h2>
           <p className={paragraph}>
             Usamos seus dados para: (a) entregar o material gratuito que você solicitou; (b) responder
-            ao seu contato e, quando solicitado, agendar o diagnóstico gratuito; (c) enviar, no
+            ao seu contato por e-mail ou WhatsApp e, quando solicitado, marcar uma conversa; (c) enviar, no
             máximo, um follow-up relacionado ao material baixado; e (d) medir a performance das
             nossas campanhas de aquisição. Não vendemos seus dados. Não enviamos email em massa.
           </p>

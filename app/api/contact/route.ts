@@ -6,9 +6,32 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
 
+// Limite simples por IP (memória da instância)
+const hits = new Map<string, { n: number; t: number }>()
+function rateLimited(ip: string): boolean {
+  const now = Date.now()
+  const h = hits.get(ip)
+  if (!h || now - h.t > 10 * 60_000) {
+    hits.set(ip, { n: 1, t: now })
+    return false
+  }
+  h.n += 1
+  return h.n > 5
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, phone, company, spend, message } = await req.json()
+    const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown"
+    if (rateLimited(ip)) {
+      return NextResponse.json({ error: "Muitas tentativas. Tente de novo em alguns minutos." }, { status: 429 })
+    }
+
+    const { name, email, phone, company, spend, message, website } = await req.json()
+
+    // Honeypot: campo invisível que só robô preenche. Responde ok e descarta.
+    if (website) {
+      return NextResponse.json({ ok: true })
+    }
 
     if (!name || !email) {
       return NextResponse.json({ error: "Nome e email são obrigatórios" }, { status: 400 })

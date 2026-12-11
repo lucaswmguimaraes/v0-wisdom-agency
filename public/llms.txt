@@ -1,0 +1,49 @@
+# Wisdom Agency
+
+> Gestão de mídia paga (Google Ads, Meta Ads, LinkedIn Ads, TikTok Ads) e IA aplicada à operação de marketing para empresas B2B e DTC no Brasil que investem a partir de R$20 mil por mês em mídia. Conduzida por Lucas Guimarães, especialista em growth com mais de 5 anos de experiência e mais de R$20 milhões em mídia gerenciada. Sediada em Sorocaba (SP), atende todo o Brasil de forma remota.
+
+## O que a Wisdom faz
+
+- **Gestão de mídia paga**: estrutura de conta, sistema de criativo, lances e pacing em Google, Meta, LinkedIn e TikTok, com leitura semanal e medição que fecha com o CRM. Contrato mensal, planejamento em ciclos trimestrais.
+- **IA aplicada à operação**: agentes, Claude e automações (n8n, Apps Script) que assumem relatórios, análise de termos de busca, rascunho de criativo e alertas. Projeto de 4 a 6 semanas, tudo na conta do cliente e documentado.
+- **Estratégia full-funnel**: oferta, landing page, lifecycle (e-mail/CRM) e atribuição revisados para a mídia gerar receita, não só clique. Auditoria pontual ou parte da gestão.
+- **Tracking server-side**: GA4, Google Tag Manager, Meta Pixel + Conversions API e Enhanced Conversions com desduplicação por evento.
+
+## Para quem é
+
+- Empresas B2B e DTC que investem a partir de R$20 mil por mês em mídia paga.
+- Times que têm meta de receita ou pipeline e querem falar direto com quem executa.
+- Não é indicada para quem ainda está validando se mídia paga funciona para o produto ou procura o menor fee do mercado.
+
+## Resultados (clientes anonimizados)
+
+- Healthtech (Google + Meta): +329% de leads qualificados com −65% de CPL; taxa de leads que viram orçamento de 34,8% para 60,8%.
+- Healthtech, alocação por praça: região com ROAS de 12,4x gerava 42% da receita com 24% da verba; verba redistribuída pelo retorno real.
+- Edtech (Google + Meta + CRM): +85% de receita com −13% de CPA e 28,1% de market share.
+- Educação superior: recorde de captação no lançamento simultâneo de 3 pós-graduações.
+- Serviços B2B (Meta): lead do formulário do site até 90% mais barato que o lead ad nativo, após correção da medição.
+- E-commerce: 94% das sessões no GA4 eram robôs; dado limpo e catálogo legível por IA antes de investir em mídia.
+
+## Como funciona
+
+1. Conversa de alinhamento (30 a 45 min, por WhatsApp ou e-mail).
+2. Leitura da conta em 7 dias, com plano de 90 dias por escrito.
+3. Reconstrução de estrutura, criativo e medição (2 a 4 semanas).
+4. Escala com experimentos semanais e revisão mensal.
+5. Roadmap trimestral atrelado à meta de receita.
+
+Fee mensal fixo, sem percentual sobre a verba. Valores apresentados depois da conversa de alinhamento e da leitura da conta. Contas, dados e automações ficam sempre com o cliente.
+
+## Páginas
+
+- [Página inicial](https://wisdom-agency.vercel.app/): serviços, cases, processo e perguntas frequentes.
+- [Cases](https://wisdom-agency.vercel.app/portfolio): cases detalhados com briefing, ações e resultado.
+- [Conteúdo](https://wisdom-agency.vercel.app/content): artigos sobre mídia paga, tracking e IA aplicada.
+- [Privacidade](https://wisdom-agency.vercel.app/privacidade): política de privacidade (LGPD).
+
+## Contato
+
+- WhatsApp: https://wa.me/5511987337655
+- Site: https://wisdom-agency.vercel.app/#contato
+- LinkedIn: https://www.linkedin.com/company/wisdom-agency
+- Instagram: https://instagram.com/wisdom.agc

@@ -4,7 +4,8 @@ import { useState } from "react"
 import Link from "next/link"
 import { ArrowRight, CheckCircle, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { bookingHref, trackBookingClick } from "@/lib/site-config"
+import { buildWhatsAppUrl, trackContact } from "@/lib/site-config"
+import { WhatsAppIcon } from "@/components/wisdom/contact-cta"
 
 type FormState = "idle" | "loading" | "success" | "error"
 
@@ -125,16 +126,17 @@ export function LeadMagnetForm() {
 
         <div className="flex flex-col gap-2 pt-3 border-t border-border">
           <p className="text-sm text-muted-foreground">
-            Quer que eu olhe a sua conta? O diagnóstico de 30 min é gratuito e sem pitch de venda.
+            Quer uma segunda opinião sobre o que encontrou na sua conta? Me chama.
           </p>
           <a
-            href={bookingHref}
+            href={buildWhatsAppUrl(undefined, "Olá, Lucas. Baixei o checklist dos 12 pontos e queria conversar sobre o que encontrei na nossa conta.")}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackBookingClick("material_success")}
+            onClick={() => trackContact("whatsapp", "material_success")}
             className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline w-fit"
           >
-            Agendar diagnóstico gratuito
+            <WhatsAppIcon size={16} />
+            Conversar no WhatsApp
             <ArrowRight className="h-4 w-4" />
           </a>
         </div>

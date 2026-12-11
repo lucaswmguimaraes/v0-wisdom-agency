@@ -466,7 +466,7 @@ const ARTICLES = [
       },
       {
         type: "p",
-        text: "Message match é a consistência entre o que o anúncio promete e o que a landing page entrega. Se o anúncio diz 'Diagnóstico gratuito em 24h' e a landing page abre com um hero genérico sobre a empresa, há ruptura de expectativa — o usuário se pergunta se clicou no lugar certo. A headline da landing page deve espelhar a promessa do anúncio. Para campanhas com múltiplos criativos, landing pages dinâmicas ou versões separadas por mensagem aumentam conversão consistentemente.",
+        text: "Message match é a consistência entre o que o anúncio promete e o que a landing page entrega. Se o anúncio diz 'Auditoria em 7 dias' e a landing page abre com um hero genérico sobre a empresa, há ruptura de expectativa — o usuário se pergunta se clicou no lugar certo. A headline da landing page deve espelhar a promessa do anúncio. Para campanhas com múltiplos criativos, landing pages dinâmicas ou versões separadas por mensagem aumentam conversão consistentemente.",
       },
     ],
   },

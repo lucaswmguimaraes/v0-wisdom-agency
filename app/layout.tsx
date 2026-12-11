@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
-import { CustomCursor } from '@/components/wisdom/custom-cursor'
 import './globals.css'
+import './v3.css'
 
 const geist = Geist({
   subsets: ['latin'],
@@ -14,22 +14,33 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
 })
 
+// Serif editorial só nos destaques em itálico dos títulos
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['italic'],
+  variable: '--font-serif',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://wisdom-agency.vercel.app'),
-  title: 'Wisdom Agency — Performance Marketing & IA Aplicada',
-  description: 'Gestão de mídia paga para empresas B2B e DTC. R$20M+ gerenciados ao longo da carreira. Cases reais: +329% leads, +85% receita. Lucas Guimarães — Growth Marketing Specialist.',
+  title: {
+    default: 'Wisdom Agency | Mídia paga e IA aplicada para B2B e DTC',
+    template: '%s | Wisdom Agency',
+  },
+  description:
+    'Gestão de mídia paga e IA aplicada para empresas B2B e DTC que investem a partir de R$20 mil por mês. Estratégia e execução nas mesmas mãos, R$20M+ em mídia gerenciada.',
+  alternates: { canonical: '/' },
   openGraph: {
-    title: 'Wisdom Agency — Performance Marketing & IA Aplicada',
-    description: 'Gestão de mídia paga para empresas B2B e DTC. R$20M+ gerenciados.',
+    title: 'Wisdom Agency | Mídia paga operada por quem executa',
+    description:
+      'Google, Meta e LinkedIn para B2B e DTC, com medição que fecha com o CRM e IA nas rotinas. Converse direto com quem executa.',
     type: 'website',
     locale: 'pt_BR',
     url: 'https://wisdom-agency.vercel.app',
-    images: [{
-      url: '/og-image.png',
-      width: 1200,
-      height: 630,
-      alt: 'Wisdom Agency — Performance Marketing & IA Aplicada',
-    }],
+    siteName: 'Wisdom Agency',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Wisdom Agency | Mídia paga e IA aplicada' }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -43,8 +54,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR" className={`${geist.variable} ${geistMono.variable} bg-background`}>
+    <html lang="pt-BR" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable} bg-background`}>
       <head>
+        {/* Marca o documento antes da pintura para os reveals não piscarem (sem JS, tudo aparece) */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js-reveal')" }} />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://connect.facebook.net" />
         {/* GTM — head snippet (inline para garantir carregamento síncrono) */}
@@ -60,7 +73,6 @@ export default function RootLayout({
             style={{ display: 'none', visibility: 'hidden' }}
           />
         </noscript>
-        <CustomCursor />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

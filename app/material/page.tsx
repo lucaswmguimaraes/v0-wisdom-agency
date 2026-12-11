@@ -49,7 +49,7 @@ const FAQ = [
   },
   {
     q: "Por que isso é de graça?",
-    a: "Porque parte de quem baixa percebe que quer um segundo par de olhos na conta — e agenda o diagnóstico gratuito de 30 min. É assim que eu conheço novos clientes.",
+    a: "Porque parte de quem baixa percebe que quer um segundo par de olhos na conta — e me chama para uma conversa de alinhamento. É assim que eu conheço boa parte dos clientes.",
   },
 ]
 

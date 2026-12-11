@@ -1,23 +1,22 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { ArrowRight, ChevronLeft, Target, Bot, Layers, Check, Mail } from "lucide-react"
+import { ChevronLeft, Target, Bot, Layers, Check } from "lucide-react"
 import { Header } from "@/components/wisdom/header"
 import { Footer } from "@/components/wisdom/footer"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { useCursorSpotlight } from "@/hooks/use-cursor-spotlight"
-import { useMagnetic } from "@/hooks/use-magnetic"
+import { ContactForm } from "@/components/wisdom/contact-form"
+import { WhatsAppCta, EmailCta } from "@/components/wisdom/contact-cta"
+import { ctaLabels } from "@/lib/site-config"
 
 /* ── Data ── */
 
 const CASES = [
   {
-    id: "nonno-app",
+    id: "healthtech-leads",
     client: "App de cuidadores",
-    tag: "App de cuidadores · Google Ads + Meta Ads",
-    headline: "App de cuidadores: +329% de leads qualificados com -65% no CPL.",
-    desc: "Reestruturação completa de campanhas com foco em qualificação mobile-first. Novo formulário multi-step aumentou de 34,8% para 60,8% a taxa de leads que viraram orçamentos. Operação escalada de R$8k para R$20k/mês mantendo CPL sob controle.",
+    tag: "Healthtech · Google Ads + Meta Ads",
+    headline: "Healthtech: +329% de leads qualificados com -65% no CPL.",
+    desc: "Reestruturação completa de campanhas com foco em qualificação mobile-first. Novo formulário multi-step aumentou de 34,8% para 60,8% a taxa de leads que viraram orçamentos. Verba 150% maior mantendo o CPL sob controle.",
     metrics: [["+329%", "Leads"], ["−65%", "CPL"], ["60,8%", "Taxa de orçamento"]],
     coverClass: "wa-case-cover-1",
     sparkline: "M0 78 L50 68 L100 60 L150 44 L200 28 L250 14 L300 5",
@@ -28,14 +27,14 @@ const CASES = [
       "Implementamos tracking end-to-end via GTM e CAPI com Smart Bidding baseado em valor de conversão — cada lead passou a ter peso diferente para o algoritmo do Google e Meta.",
       "Reestruturamos campanhas segmentando por estado e cobertura de cidade, eliminando gasto em regiões fora de operação.",
     ],
-    result: "Em 90 dias: taxa de leads que viraram orçamentos subiu de 34,8% para 60,8%. Taxa de cuidadores se candidatando caiu de 19,2% para 11,2% — o formulário passou a filtrar na origem. Operação escalada de R$8k para R$20k/mês sem incremento de CPL.",
+    result: "Em 90 dias: taxa de leads que viraram orçamentos subiu de 34,8% para 60,8%. Taxa de cuidadores se candidatando caiu de 19,2% para 11,2% — o formulário passou a filtrar na origem. Verba 150% maior sem incremento de CPL.",
   },
   {
-    id: "qconcursos",
+    id: "edtech-receita",
     client: "Plataforma de concursos",
     tag: "Edtech · Google + Meta + CRM",
     headline: "Plataforma de concursos: +85% de receita com -13% no CPA.",
-    desc: "Oferta estruturada de ponta a ponta — da campanha ao lifecycle. Paid search e Meta integrados com CRM e ativação de base, levando o app a 2,3M de acessos mensais e 28,1% de market share no segmento de educação para concursos.",
+    desc: "Oferta estruturada de ponta a ponta — da campanha ao lifecycle. Paid search e Meta integrados com CRM e ativação de base, levando o app a 28,1% de market share no segmento de educação para concursos.",
     metrics: [["+85%", "Receita"], ["−13%", "CPA"], ["28,1%", "Market share"]],
     coverClass: "wa-case-cover-2",
     sparkline: "M0 80 L50 72 L100 58 L150 38 L200 22 L250 12 L300 5",
@@ -46,15 +45,15 @@ const CASES = [
       "Integramos paid search, Meta e campanhas de app com a operação de CRM: lifecycle de email acionado por comportamento de campanha, scoring de leads e régua de ativação.",
       "Implementamos atribuição fim-a-fim para visibilidade real de qual canal e qual mensagem gerava receita — não apenas cliques.",
     ],
-    result: "+85% de crescimento de receita YoY com -13% no CPA. App escalado para 2,3M de acessos mensais e 28,1% de market share no segmento educacional. O modelo de oferta e lifecycle se tornou o padrão da operação.",
+    result: "+85% de crescimento de receita YoY com -13% no CPA. O app chegou a 28,1% de market share no segmento educacional. O modelo de oferta e lifecycle se tornou o padrão da operação.",
   },
   {
-    id: "contabilidade-facilitada",
+    id: "educacao-lancamentos",
     client: "Instituição de ensino",
     tag: "Educação superior · Google + Meta + Organic",
-    headline: "+30.000 leads/mês integrando paid, orgânico e lançamentos de pós-graduação.",
+    headline: "Recorde de captação no lançamento de 3 pós-graduações, com paid, orgânico e comercial no mesmo funil.",
     desc: "Coordenação de aquisição no lançamento simultâneo de 3 novos cursos de pós-graduação. Números recordes de captação com integração entre mídia paga, tráfego orgânico e operação comercial — todos medindo e otimizando pelo mesmo funil.",
-    metrics: [["+30k", "Leads/mês"], ["3", "Cursos lançados"], ["Recorde", "Captação"]],
+    metrics: [["3", "Cursos simultâneos"], ["Recorde", "Captação da instituição"], ["1 funil", "Paid, orgânico e comercial"]],
     coverClass: "wa-case-cover-3",
     sparkline: "M0 78 L60 68 L110 55 L160 36 L210 20 L260 10 L300 4",
     gradId: "pg3",
@@ -64,7 +63,61 @@ const CASES = [
       "Estruturamos os lançamentos dos 3 cursos com campanhas dedicadas por segmento de público, evitando canibalização e garantindo volume em cada frente simultaneamente.",
       "Conectamos marketing e comercial via CRM com nutrição automatizada — leads de diferentes fontes chegavam ao time de vendas com contexto e prioridade definidos.",
     ],
-    result: "Captação recorde nos 3 cursos lançados, com mais de 30.000 leads/mês em pico de campanha. Integração entre canais eliminou sobreposição de audiência e aumentou eficiência de budget. Operação escalável para novos lançamentos.",
+    result: "Captação recorde nos 3 cursos lançados. Integração entre canais eliminou sobreposição de audiência e aumentou eficiência de budget. Operação escalável para novos lançamentos.",
+  },
+  {
+    id: "healthtech-pracas",
+    client: "App de cuidadores",
+    tag: "Healthtech · Alocação por praça",
+    headline: "Healthtech: a praça com ROAS de 12,4x recebia só 24% da verba.",
+    desc: "Cruzamos venda com investimento por região e encontramos a distorção: SC entregava 42% da receita com menos de um quarto do orçamento, enquanto SP rodava a 2,4x.",
+    metrics: [["12,4x", "ROAS em SC"], ["42%", "Da receita"], ["24%", "Da verba"]],
+    coverClass: "wa-case-cover-1",
+    sparkline: "M0 70 L50 66 L100 52 L150 50 L200 30 L250 22 L300 8",
+    gradId: "pg4",
+    briefing: "Operação em quatro estados com verba distribuída por histórico, não por retorno. O painel mostrava leads e CPL por praça, mas não a venda, então a praça mais rentável parecia igual às outras.",
+    actions: [
+      "Ligamos o status de venda do CRM ao investimento por campanha e por estado, com ROAS e CPA reais por praça.",
+      "Identificamos a distorção: SC com ROAS de 12,41x e 24% da verba; SP com 2,44x e a maior fatia do orçamento.",
+      "Redistribuímos a verba pelo retorno real de cada praça, com teto por estado e leitura semanal.",
+    ],
+    result: "A decisão de verba passou a seguir a venda, não o lead. A praça que gerava 42% da receita deixou de ser subfinanciada.",
+  },
+  {
+    id: "b2b-cpl-site",
+    client: "Serviços B2B",
+    tag: "Serviços B2B · Meta Ads",
+    headline: "Serviços B2B: lead do site custou até 6x menos que o formulário nativo.",
+    desc: "Com a medição corrigida, ficou claro que o lead do formulário do site custava de 24% a 90% menos que o do lead ad do Meta.",
+    metrics: [["até −90%", "CPL do site"], ["6x", "Maior diferença"], ["Lead limpo", "Sem clique contado como lead"]],
+    coverClass: "wa-case-cover-2",
+    sparkline: "M0 30 L50 38 L100 44 L150 52 L200 62 L250 70 L300 78",
+    gradId: "pg5",
+    briefing: "Empresa de serviços B2B com verba concentrada em lead ad nativo, porque era o que parecia mais barato. O pixel contava eventos errados como Lead e o telefone chegava ao Meta fora do padrão, sem correspondência.",
+    actions: [
+      "Corrigimos a medição: evento de Lead limpo (sem cliques contados como conversão) e telefone no formato que o Meta reconhece.",
+      "Comparamos as duas rotas com o mesmo critério: custo por lead que chegava ao comercial.",
+      "Migramos verba para o anúncio que levava ao site, mantendo o lead ad só onde se pagava.",
+    ],
+    result: "O lead do site saiu de 24% a 90% mais barato que o do formulário nativo. A verba passou a seguir o que fechava negócio.",
+  },
+  {
+    id: "ecommerce-laboratorio",
+    client: "E-commerce próprio",
+    tag: "E-commerce próprio · Laboratório",
+    headline: "Na nossa própria loja: 94% das sessões eram robôs.",
+    desc: "Antes de investir em mídia, limpamos o dado: filtramos tráfego falso no GA4 e deixamos o catálogo legível para buscas de IA.",
+    metrics: [["94%", "Sessões falsas filtradas"], ["100%", "Catálogo legível por IA"], ["100%", "Preço do feed = site"]],
+    coverClass: "wa-case-cover-3",
+    sparkline: "M0 10 L50 14 L100 20 L150 40 L200 62 L250 72 L300 80",
+    gradId: "pg6",
+    briefing: "Loja de e-commerce com GA4 mostrando milhares de sessões e quase nenhuma venda. Qualquer decisão de mídia em cima desse dado seria errada.",
+    actions: [
+      "Isolamos o tráfego de robôs no GA4: 94% das sessões de 30 dias não eram de pessoas.",
+      "Pré-renderizamos 100% das páginas de produto para crawlers de IA (GPTBot, ClaudeBot, PerplexityBot).",
+      "Alinhamos preço do site e feed do Meta: 100% dos produtos iguais.",
+    ],
+    result: "Um dado confiável antes do primeiro real em mídia, e o catálogo visível para quem pergunta a uma IA onde comprar.",
   },
 ]
 
@@ -73,7 +126,7 @@ const SERVICES = [
     icon: <Target className="h-6 w-6" />,
     title: "Gestão de mídia paga",
     desc: "Google, Meta, LinkedIn e TikTok. Estrutura de conta, teste de criativo, estratégia de lance e pacing — com acompanhamento pelo WhatsApp com suporte a qualquer momento.",
-    bullets: ["R$20M+ em mídia gerenciada", "ROAS médio 4x+", "Relatórios com insights, não planilhas"],
+    bullets: ["R$20M+ em mídia gerenciada na carreira", "Leitura semanal com decisão, não planilha", "Critério de manter ou cortar em cada teste"],
   },
   {
     icon: <Bot className="h-6 w-6" />,
@@ -90,7 +143,8 @@ const SERVICES = [
 ]
 
 const PROCESS = [
-  { n: "01", title: "Auditoria", desc: "Diagnóstico completo de conta e funil em 7 dias. Você sai com um plano de 90 dias por escrito." },
+  { n: "00", title: "Conversa de alinhamento", desc: "Você chama no WhatsApp ou por e-mail. Em 30 a 45 minutos eu digo com franqueza se faz sentido e o que atacaria primeiro." },
+  { n: "01", title: "Leitura da conta", desc: "Leitura completa de conta e funil em 7 dias. Você sai com um plano de 90 dias por escrito." },
   { n: "02", title: "Reconstrução", desc: "Estrutura de conta, sistema de criativo, medição. A gente não otimiza fundação quebrada." },
   { n: "03", title: "Escala", desc: "Experimentos semanais, revisão estratégica mensal. Critério claro de win/kill em cada teste." },
   { n: "04", title: "Composição", desc: "Roadmap trimestral atrelado à sua meta de receita. Cada real ou performa ou é cortado." },
@@ -195,126 +249,10 @@ function CaseDetail({ c, onBack }: { c: (typeof CASES)[0]; onBack: () => void })
   )
 }
 
-/* ── Contact form ── */
-
-function PortfolioContactForm() {
-  const [form, setForm] = useState({ name: "", email: "", spend: "R$50k – R$250k", message: "" })
-  const [sent, setSent] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [errorMsg, setErrorMsg] = useState("")
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setErrorMsg("")
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      })
-      if (!res.ok) throw new Error("Erro no envio")
-      setSent(true)
-    } catch {
-      setErrorMsg("Algo deu errado. Tente novamente ou me chame no email.")
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const selectStyle: React.CSSProperties = {
-    width: "100%",
-    minHeight: 44,
-    borderRadius: 6,
-    border: "1px solid var(--wa-border)",
-    background: "#10151C",
-    color: "#F7F9FC",
-    padding: "0 12px",
-    fontSize: 15,
-    cursor: "pointer",
-    appearance: "auto" as const,
-  }
-
-  return (
-    <div style={{ background: "var(--wa-surface-1)", border: "1px solid var(--wa-border)", borderRadius: 16, padding: 32 }}>
-      {sent ? (
-        <div style={{ textAlign: "center", padding: "32px 0" }}>
-          <div style={{ display: "inline-flex", padding: 12, borderRadius: "50%", background: "rgba(34,197,94,0.1)", marginBottom: 16 }}>
-            <Check style={{ width: 24, height: 24, color: "#22C55E" }} />
-          </div>
-          <h3 style={{ fontSize: 20, fontWeight: 700, color: "var(--fg-1)", margin: "0 0 8px" }}>Recebido.</h3>
-          <p style={{ color: "var(--fg-2)", margin: "0 0 24px" }}>Você terá notícias em até 1 dia útil.</p>
-          <div style={{ borderTop: "1px solid var(--wa-border)", paddingTop: 24 }}>
-            <p style={{ fontSize: 14, color: "var(--fg-3)", marginBottom: 12 }}>Prefere falar agora?</p>
-            <a
-              href={"https://wa.me/5511987337655?text=" + encodeURIComponent("Oi, acabei de preencher o formulário no site da Wisdom Agency e gostaria de conversar!")}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                padding: "10px 20px", borderRadius: 8, fontSize: 14, fontWeight: 500,
-                color: "#fff", backgroundColor: "#25D366", textDecoration: "none",
-              }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-              </svg>
-              Iniciar conversa no WhatsApp
-            </a>
-          </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--fg-1)", marginBottom: 6 }}>Seu nome</label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Maria Silva" required />
-          </div>
-          <div>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--fg-1)", marginBottom: 6 }}>E-mail</label>
-            <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="maria@empresa.com" required />
-          </div>
-          <div>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--fg-1)", marginBottom: 6 }}>Investimento mensal em anúncios</label>
-            <select value={form.spend} onChange={(e) => setForm({ ...form, spend: e.target.value })} style={selectStyle}>
-              <option value="Abaixo de R$20k" style={{ background: "#10151C", color: "#F7F9FC" }}>Abaixo de R$20k</option>
-              <option value="R$20k – R$50k" style={{ background: "#10151C", color: "#F7F9FC" }}>R$20k – R$50k</option>
-              <option value="R$50k – R$250k" style={{ background: "#10151C", color: "#F7F9FC" }}>R$50k – R$250k</option>
-              <option value="R$250k – R$1M" style={{ background: "#10151C", color: "#F7F9FC" }}>R$250k – R$1M</option>
-              <option value="R$1M+" style={{ background: "#10151C", color: "#F7F9FC" }}>R$1M+</option>
-            </select>
-          </div>
-          <div>
-            <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--fg-1)", marginBottom: 6 }}>O que você está tentando resolver?</label>
-            <textarea
-              rows={4}
-              value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
-              placeholder="CPA subiu 40% desde a última atualização, Performance Max está comendo busca de marca..."
-              style={{ width: "100%", borderRadius: 6, border: "1px solid var(--wa-border)", background: "var(--wa-bg)", color: "var(--fg-1)", padding: "8px 12px", fontSize: 14, lineHeight: 1.6, resize: "none" }}
-            />
-          </div>
-          {errorMsg && (
-            <p style={{ fontSize: 13, color: "var(--wa-danger)", margin: 0 }}>{errorMsg}</p>
-          )}
-          <Button type="submit" className="magnetic-btn" disabled={loading}>
-            {loading ? "Enviando..." : "Agendar diagnóstico"}
-            {!loading && <ArrowRight className="ml-2 h-4 w-4 arrow-slide" />}
-          </Button>
-        </form>
-      )}
-    </div>
-  )
-}
-
 /* ── Page ── */
 
 export default function PortfolioPage() {
   const [selectedCase, setSelectedCase] = useState<(typeof CASES)[0] | null>(null)
-  const heroRef = useRef<HTMLElement>(null)
-  useCursorSpotlight(heroRef)
-
-  const ctaRef = useRef<HTMLAnchorElement>(null)
-  useMagnetic(ctaRef, 0.2, 100)
 
   if (selectedCase) {
     return (
@@ -334,20 +272,18 @@ export default function PortfolioPage() {
 
       <main className="flex-1">
         {/* ── Hero ── */}
-        <section ref={heroRef} className="relative overflow-hidden hero-spotlight">
+        <section className="relative overflow-hidden hero-spotlight">
           <div className="aurora-v2" aria-hidden="true" />
           <div className="dot-grid" aria-hidden="true" />
 
           <div className="relative mx-auto max-w-[1200px] px-8 py-24 sm:py-32 z-10">
-            <div className="wa-section-eyebrow hero-enter" style={{ animationDelay: "0ms" }}>
+            <div className="wa-section-eyebrow">
               <span className="wa-section-eyebrow-dot" />
               Prova, não promessa
             </div>
 
             <h1
-              className="hero-enter"
               style={{
-                animationDelay: "80ms",
                 fontSize: "clamp(44px, 5.5vw, 76px)",
                 fontWeight: 800,
                 lineHeight: 1.06,
@@ -356,7 +292,7 @@ export default function PortfolioPage() {
                 maxWidth: 800,
               }}
             >
-              <span className="wa-grad">Campanhas reais. Resultados auditáveis.</span>
+              Campanhas reais. <span className="v3-serif">Números com contexto.</span>
             </h1>
 
             <p
@@ -372,22 +308,15 @@ export default function PortfolioPage() {
             >
               Já gerenciei mais de{" "}
               <strong style={{ color: "var(--fg-1)" }}>R$20M em mídia paga</strong> para marcas
-              B2B e DTC. Cada case abaixo tem números reais, com permissão dos clientes.
+              B2B e DTC. Os clientes estão anonimizados por confidencialidade; os números são reais e o detalhe aparece na conversa.
             </p>
 
             <div
               className="hero-enter"
               style={{ animationDelay: "240ms", marginTop: 36, display: "flex", gap: 16, flexWrap: "wrap" }}
             >
-              <Button asChild size="lg" className="magnetic-btn">
-                <a ref={ctaRef} href="#contact">
-                  Agendar diagnóstico
-                  <ArrowRight className="ml-2 h-5 w-5 arrow-slide" />
-                </a>
-              </Button>
-              <Button variant="outline" size="lg" asChild>
-                <a href="#cases">Ver os cases</a>
-              </Button>
+              <WhatsAppCta location="portfolio_hero" />
+              <EmailCta location="portfolio_hero" />
             </div>
           </div>
         </section>
@@ -399,7 +328,7 @@ export default function PortfolioPage() {
               { value: "+329%", label: "Volume de leads com -65% no CPL" },
               { value: "+85%", label: "Crescimento de receita ano a ano" },
               { value: "R$20M+", label: "Em mídia gerenciada ao longo da carreira" },
-              { value: "+40", label: "Empresas B2B e DTC atendidas" },
+              { value: "100+", label: "Agentes de IA na operação" },
             ].map((s) => (
               <div key={s.value} style={{ textAlign: "center", padding: "8px 0" }}>
                 <div className="wa-stat-value-big">{s.value}</div>
@@ -504,57 +433,40 @@ export default function PortfolioPage() {
           </div>
         </section>
 
-        {/* ── Pre-contact CTA ── */}
-        <section className="wa-cta-section">
-          <div className="wa-cta-inner">
-            <div className="wa-section-eyebrow" style={{ justifyContent: "center" }}>
-              <span className="wa-section-eyebrow-dot" />
-              Disponível para novos projetos
-            </div>
-            <h2 style={{ marginTop: 24 }}>
-              Pronto pra parar de{" "}
-              <em style={{ fontStyle: "italic", color: "var(--fg-2)" }}>achar</em>
-              <br />e começar a{" "}
-              <em style={{ fontStyle: "italic", color: "var(--fg-2)" }}>saber?</em>
-            </h2>
-            <p style={{ marginTop: 20, color: "var(--fg-2)", maxWidth: 460, margin: "20px auto 0", lineHeight: 1.65 }}>
-              Conte sobre sua conta. Se fizer sentido, mando uma proposta em até 48h.
-            </p>
-          </div>
-        </section>
-
-        {/* ── Contact ── */}
-        <section id="contact" className="py-20 border-t border-border">
-          <div className="mx-auto max-w-[1200px] px-8">
-            <div className="wa-contact-grid">
+        {/* ── Contato ── */}
+        <section id="contato" className="v3-section v3-contact">
+          <span id="contact" aria-hidden="true" />
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-contact__grid">
               <div>
                 <div className="wa-section-eyebrow">
                   <span className="wa-section-eyebrow-dot" />
                   Próximo passo
                 </div>
-                <h2 className="wa-section-h2" style={{ marginTop: 16 }}>
-                  Vamos falar sobre o seu próximo trimestre.
+                <h2 className="v3-h2" style={{ marginTop: 16 }}>
+                  Vamos conversar <span className="v3-serif">sobre a sua operação.</span>
                 </h2>
-                <p style={{ marginTop: 12, color: "var(--fg-2)", lineHeight: 1.65 }}>
-                  Call de 30 min, sem pitch — só conversa direta sobre o que faz sentido para a sua operação.
+                <p className="v3-body" style={{ marginTop: 16 }}>
+                  Começamos por uma conversa de alinhamento. O caminho mais rápido é o WhatsApp; se preferir, use o
+                  e-mail ou deixe um brief.
                 </p>
-                <ul style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 12 }}>
-                  {["Atendimento direto — sem hand-off para juniores", "Sem decks de template", "Resposta em 1 dia útil"].map((item) => (
-                    <li key={item} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15, color: "var(--fg-2)" }}>
-                      <Check style={{ width: 16, height: 16, color: "var(--wa-blue-500)", flexShrink: 0 }} />
+                <div className="v3-cta-row" style={{ marginTop: 28 }}>
+                  <WhatsAppCta location="portfolio_contato" />
+                  <EmailCta location="portfolio_contato" variant="outline" label={ctaLabels.emailLong} />
+                </div>
+                <ul className="v3-checks" style={{ marginTop: 28 }}>
+                  {["Atendimento direto, sem repasse", "Sem deck genérico", "Resposta pessoal em até 1 dia útil"].map((item) => (
+                    <li key={item}>
+                      <Check className="h-4 w-4" aria-hidden="true" />
                       {item}
                     </li>
                   ))}
                 </ul>
-                <p style={{ marginTop: 24, fontSize: 14, color: "var(--fg-3)" }}>
-                  Prefere email direto?{" "}
-                  <a href="mailto:lucaswmguimaraes@gmail.com" style={{ color: "var(--wa-blue-500)" }}>
-                    <Mail style={{ width: 13, height: 13, display: "inline", marginRight: 4 }} />
-                    lucaswmguimaraes@gmail.com
-                  </a>
-                </p>
               </div>
-              <PortfolioContactForm />
+              <div className="v3-brief">
+                <h3 className="v3-h3" style={{ marginBottom: 16 }}>Prefere mandar um brief?</h3>
+                <ContactForm location="portfolio_brief" />
+              </div>
             </div>
           </div>
         </section>

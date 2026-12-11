@@ -1,122 +1,279 @@
-"use client"
-
-import { useRef } from "react"
+import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Play, Mail, Target, Bot, Layers } from "lucide-react"
+import { ArrowRight, Target, Bot, Layers, Check, Minus } from "lucide-react"
 import { Header } from "@/components/wisdom/header"
 import { Footer } from "@/components/wisdom/footer"
-import { Button } from "@/components/ui/button"
 import { ContactForm } from "@/components/wisdom/contact-form"
 import { MobileStickyCta } from "@/components/wisdom/mobile-sticky-cta"
 import { FloatingDashboard } from "@/components/wisdom/floating-dashboard"
-import { IsoGrid } from "@/components/wisdom/iso-grid"
 import { Marquee } from "@/components/wisdom/marquee"
-import { useCursorSpotlight } from "@/hooks/use-cursor-spotlight"
-import { useMagnetic } from "@/hooks/use-magnetic"
-import {
-  bookingHref,
-  bookingCtaLabels,
-  isBookingExternal,
-  trackBookingClick,
-  trackWhatsAppClick,
-  whatsappUrl,
-} from "@/lib/site-config"
+import { WhatsAppCta, EmailCta } from "@/components/wisdom/contact-cta"
+import { Enhancements } from "@/components/wisdom/enhancements"
+import { ctaLabels } from "@/lib/site-config"
 
 /* ── Data ── */
 
+const BRANDS: { name: string; src?: string; w?: number }[] = [
+  { name: "Nonno", src: "/brands/nonno.webp", w: 306 },
+  { name: "Escola Brasileira do Cuidador", src: "/brands/ebc.webp", w: 299 },
+  { name: "Jerzzy Stock", src: "/brands/jerzzy.webp", w: 265 },
+  // Sem arquivo de logo ainda: aparece como wordmark até chegar o arquivo
+  { name: "Mestre da Obra" },
+]
+
 const SERVICES = [
   {
-    icon: <Target className="h-6 w-6" />,
+    icon: <Target className="h-5 w-5" />,
     title: "Gestão de mídia paga",
-    desc:
-      "Google, Meta, LinkedIn e TikTok. Estrutura de conta, sistema de criativo, estratégia de lance e pacing — com acompanhamento direto, sem intermediário.",
-    bullets: ["R$20M+ em mídia gerenciada", "ROAS médio 4x+", "Relatórios com insights, não planilhas"],
+    desc: "Google, Meta, LinkedIn e TikTok. Estrutura de conta, sistema de criativo, lance e pacing, operados por quem desenhou a estratégia.",
+    bullets: ["Leitura semanal com decisão, não planilha", "Critério de manter ou cortar em cada teste", "Medição que fecha com o CRM"],
+    format: "Contrato mensal, planejamento em ciclos trimestrais",
   },
   {
-    icon: <Bot className="h-6 w-6" />,
-    title: "Consultoria de IA",
-    desc:
-      "Integro Claude e Google Apps Script na sua operação — automação de relatórios, análise de performance e geração de criativo. Workflows que você possui e controla.",
-    bullets: ["Playbooks prontos", "Automações de tarefas com Claude Code", "Manutenção e suporte dos fluxos"],
+    icon: <Bot className="h-5 w-5" />,
+    title: "IA aplicada à operação",
+    desc: "Agentes, Claude e automações que tiram do seu time o relatório de segunda, a análise de termos e o rascunho de criativo.",
+    bullets: ["Fluxos que o seu time controla", "Tudo na sua conta, documentado"],
+    format: "Projeto de 4 a 6 semanas",
   },
   {
-    icon: <Layers className="h-6 w-6" />,
+    icon: <Layers className="h-5 w-5" />,
     title: "Estratégia full-funnel",
-    desc:
-      "Anúncio é o último metro. Mapeamos oferta, landing, lifecycle e atribuição — para que mídia paga componha resultado.",
-    bullets: ["Auditoria em 7 dias", "Roadmap trimestral", "Atribuição end-to-end"],
+    desc: "Oferta, landing, lifecycle e atribuição revisados para a mídia compor resultado, não só gerar clique.",
+    bullets: ["Leitura de conta e funil em 7 dias", "Roadmap trimestral"],
+    format: "Auditoria pontual ou parte da gestão",
   },
 ]
 
-const STATS = [
-  { value: "+329%", label: "Volume de leads com -65% no CPL" },
-  { value: "+85%", label: "Crescimento de receita ano a ano" },
-  { value: "R$20M+", label: "Em mídia gerenciada ao longo da carreira" },
-  { value: "+40", label: "Empresas B2B e DTC atendidas" },
+type Case = {
+  tag: string
+  title: string
+  body: string
+  metrics: [string, string][]
+  featured?: boolean
+}
+
+const CASES: Case[] = [
+  {
+    tag: "Healthtech · Google + Meta",
+    title: "+329% de leads qualificados com −65% de CPL.",
+    body: "Formulário redesenhado para qualificar no mobile: a taxa de leads que viravam orçamento subiu de 34,8% para 60,8%. A verba cresceu 150% sem perder CPL.",
+    metrics: [
+      ["+329%", "Leads"],
+      ["−65%", "CPL"],
+      ["60,8%", "Viram orçamento"],
+    ],
+    featured: true,
+  },
+  {
+    tag: "Healthtech · Alocação por praça",
+    title: "Uma praça com ROAS de 12,4x recebia só 24% da verba.",
+    body: "Ao cruzar venda com investimento por região, SC entregava 42% da receita com menos de um quarto do orçamento, enquanto SP rodava a 2,4x. A verba foi redistribuída pelo retorno real de cada praça.",
+    metrics: [
+      ["12,4x", "ROAS em SC"],
+      ["42%", "Da receita"],
+      ["24%", "Da verba"],
+    ],
+  },
+  {
+    tag: "Edtech · Google + Meta + CRM",
+    title: "+85% de receita com −13% de CPA.",
+    body: "Oferta estruturada da campanha ao lifecycle: busca paga e Meta integrados com CRM e ativação de base, com a receita crescendo mais rápido que o custo de aquisição.",
+    metrics: [
+      ["+85%", "Receita"],
+      ["−13%", "CPA"],
+      ["28,1%", "Market share"],
+    ],
+  },
+  {
+    tag: "Educação superior · Paid + orgânico",
+    title: "Recorde de captação no lançamento de 3 pós-graduações.",
+    body: "Aquisição coordenada no lançamento simultâneo de três pós-graduações, com mídia paga, orgânico e comercial medindo pelo mesmo funil.",
+    metrics: [
+      ["3", "Cursos simultâneos"],
+      ["Recorde", "Captação da instituição"],
+      ["1 funil", "Paid, orgânico e comercial"],
+    ],
+  },
+  {
+    tag: "Serviços B2B · Meta",
+    title: "Lead do site custou até 6x menos que o formulário nativo.",
+    body: "Com a medição corrigida (telefone no padrão certo e evento de Lead limpo), ficou claro que o lead do formulário do site custava de 24% a 90% menos que o do lead ad. A verba migrou para o que fechava negócio.",
+    metrics: [
+      ["até −90%", "CPL do site"],
+      ["6x", "Maior diferença"],
+      ["Lead limpo", "Sem clique contado como lead"],
+    ],
+  },
+  {
+    tag: "E-commerce próprio · Laboratório",
+    title: "94% das sessões eram robôs. Limpamos o dado antes de gastar.",
+    body: "Na nossa própria loja, filtramos o tráfego falso do GA4 e deixamos o catálogo legível para buscas de IA, com preço do site igual ao feed do Meta.",
+    metrics: [
+      ["94%", "Sessões falsas filtradas"],
+      ["100%", "Catálogo legível por IA"],
+      ["100%", "Preço do feed = site"],
+    ],
+  },
 ]
 
-const PROCESS = [
+const BUILDS = [
+  {
+    title: "Painel de growth ao vivo",
+    desc: "Mídia, GA4 e CRM lidos todo dia, com comparação ano a ano e alertas por regra. O relatório do dia 5 deixa de existir.",
+    stat: "92% · 13%",
+    statLabel: "lead → orçamento → venda, conferido com o painel do cliente",
+    span: "wide",
+  },
+  {
+    title: "Venda por campanha",
+    desc: "O status do CRM cruzado com o investimento: ROAS e CPA reais por campanha, não por lead.",
+    stat: "CRM × mídia",
+    statLabel: "ROAS e CPA reais, campanha a campanha",
+  },
+  {
+    title: "Motor de recomendações",
+    desc: "Fila priorizada (negativar termo, pausar criativo, realocar verba). Você aprova e a ação roda na conta, com tudo registrado.",
+    stat: "6",
+    statLabel: "travas de segurança antes de qualquer ação",
+  },
+  {
+    title: "Tracking server-side",
+    desc: "Pixel, CAPI e Enhanced Conversions com desduplicação por evento, para o algoritmo aprender com conversão real.",
+    stat: "CAPI",
+    statLabel: "validado ao vivo, ponta a ponta",
+  },
+  {
+    title: "Agentes de IA especializados",
+    desc: "Um sistema próprio de agentes que roda auditoria, plano de mídia, criativo e relatório, com portões de qualidade.",
+    stat: "100+",
+    statLabel: "agentes em squads por especialidade",
+  },
+]
+
+const STEPS = [
+  {
+    n: "00",
+    title: "Conversa de alinhamento",
+    days: "1 dia útil",
+    desc: "Você chama no WhatsApp ou por e-mail. Marcamos 30 a 45 minutos: você conta o momento da operação, eu digo com franqueza se faz sentido e o que atacaria primeiro.",
+  },
   {
     n: "01",
-    title: "Auditoria",
-    desc: "Diagnóstico completo de conta e funil em 7 dias. Você sai com um plano de 90 dias por escrito.",
+    title: "Leitura da conta",
+    days: "7 dias",
+    desc: "Com acesso de leitura, você recebe por escrito onde a verba está escapando e um plano de 90 dias. É aqui que a proposta ganha números.",
   },
   {
     n: "02",
     title: "Reconstrução",
-    desc: "Estrutura de conta, sistema de criativo, medição. A gente não otimiza fundação quebrada.",
+    days: "2 a 4 semanas",
+    desc: "Estrutura de conta, sistema de criativo e medição. Não se otimiza fundação quebrada.",
   },
   {
     n: "03",
     title: "Escala",
-    desc: "Experimentos semanais, revisão estratégica mensal. Critério claro de win/kill em cada teste.",
+    days: "Semanal",
+    desc: "Experimentos toda semana, revisão mensal e critério claro de manter ou cortar.",
   },
   {
     n: "04",
     title: "Composição",
-    desc: "Roadmap trimestral atrelado à sua meta de receita. Cada real ou performa ou é cortado.",
+    days: "Trimestral",
+    desc: "Roadmap atrelado à meta de receita. Cada real performa ou sai.",
   },
 ]
 
-/* ── Service card with cursor-reactive glow ── */
+const FIT_YES = [
+  "Investe a partir de R$20 mil por mês em mídia",
+  "Tem meta de receita ou pipeline, não só de clique",
+  "Quer falar com quem executa, sem intermediário",
+  "Aceita mudar estrutura quando o dado pede",
+]
 
-function ServiceV3Card({
-  icon,
-  title,
-  desc,
-  bullets,
-}: {
-  icon: React.ReactNode
-  title: string
-  desc: string
-  bullets: string[]
-}) {
-  const cardRef = useRef<HTMLDivElement>(null)
+const FIT_NO = [
+  "Ainda está validando se mídia paga funciona para o produto",
+  "Procura o menor fee do mercado",
+  "Quer alguém só para subir anúncio",
+  "Espera resultado sem acesso a dado de venda",
+]
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = cardRef.current?.getBoundingClientRect()
-    if (!rect) return
-    cardRef.current?.style.setProperty("--mx", `${e.clientX - rect.left}px`)
-    cardRef.current?.style.setProperty("--my", `${e.clientY - rect.top}px`)
-  }
+const FAQ = [
+  {
+    q: "Quanto custa?",
+    a: "Depende do escopo, dos canais e do momento da operação. A gestão é um fee mensal fixo, sem percentual sobre a verba. Os valores vêm depois da conversa de alinhamento e da leitura da conta, quando já dá para dizer o que muda e quanto isso vale.",
+  },
+  {
+    q: "Como é o formato de contratação?",
+    a: "Três formatos: gestão contínua (contrato mensal, com planejamento em ciclos trimestrais), projeto fechado (estruturação de tracking, IA ou funil, de 4 a 6 semanas) e auditoria pontual.",
+  },
+  {
+    q: "Quem executa: você ou um time?",
+    a: "Eu conduzo e executo a estratégia. Quando entra um especialista (criativo, desenvolvimento), eu coordeno e respondo por ele. Não existe repasse para júnior.",
+  },
+  {
+    q: "Vocês trabalham na minha conta ou numa conta da agência?",
+    a: "Sempre na sua. Contas, dados, painéis e automações ficam com você, documentados.",
+  },
+  {
+    q: "Atendem quem investe menos de R$20 mil por mês?",
+    a: "Raramente em gestão contínua. Nesse porte, uma auditoria pontual ou um projeto de estruturação costuma render mais.",
+  },
+  {
+    q: "Em quanto tempo aparece resultado?",
+    a: "A leitura da conta sai em 7 dias. Mudança de estrutura costuma aparecer em 4 a 8 semanas, dependendo do volume de conversões.",
+  },
+  {
+    q: "Como a IA entra no trabalho?",
+    a: "Em rotinas: relatório, análise de termos, rascunho de criativo, alertas e recomendações. Ela tira o trabalho braçal do julgamento, não o substitui.",
+  },
+]
 
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+}
+
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: "Wisdom Agency",
+  url: "https://wisdom-agency.vercel.app",
+  logo: "https://wisdom-agency.vercel.app/logo-mark.svg",
+  description: "Gestão de mídia paga e IA aplicada para empresas B2B e DTC.",
+  areaServed: "BR",
+  address: { "@type": "PostalAddress", addressLocality: "Sorocaba", addressRegion: "SP", addressCountry: "BR" },
+  founder: {
+    "@type": "Person",
+    name: "Lucas Guimarães",
+    jobTitle: "Growth Marketing Specialist",
+    image: "https://wisdom-agency.vercel.app/lucas-guimaraes.webp",
+  },
+  knowsAbout: [
+    "Google Ads",
+    "Meta Ads",
+    "LinkedIn Ads",
+    "TikTok Ads",
+    "Mídia paga B2B",
+    "Tracking server-side",
+    "Meta Conversions API",
+    "GA4",
+    "Google Tag Manager",
+    "IA aplicada a marketing",
+    "Growth marketing",
+  ],
+  serviceType: ["Gestão de mídia paga", "IA aplicada à operação de marketing", "Estratégia full-funnel"],
+  sameAs: ["https://www.linkedin.com/company/wisdom-agency", "https://instagram.com/wisdom.agc"],
+}
+
+/* ── Building blocks ── */
+
+function Eyebrow({ children, center = false }: { children: React.ReactNode; center?: boolean }) {
   return (
-    <div
-      ref={cardRef}
-      className="wa-service-v3"
-      onMouseMove={handleMouseMove}
-    >
-      <div className="wa-service-icon-v3">{icon}</div>
-      <h3 style={{ marginTop: 20, fontSize: 18, fontWeight: 700, color: "var(--fg-1)" }}>{title}</h3>
-      <p style={{ marginTop: 10, fontSize: 15, color: "var(--fg-2)", lineHeight: 1.65 }}>{desc}</p>
-      <ul className="wa-service-bullets">
-        {bullets.map((b) => (
-          <li key={b} className="wa-service-bullet">
-            <span className="wa-service-bullet-check" aria-hidden="true">✓</span>
-            {b}
-          </li>
-        ))}
-      </ul>
+    <div className="wa-section-eyebrow" style={center ? { justifyContent: "center" } : undefined}>
+      <span className="wa-section-eyebrow-dot" />
+      {children}
     </div>
   )
 }
@@ -124,472 +281,385 @@ function ServiceV3Card({
 /* ── Page ── */
 
 export default function LandingPage() {
-  const heroRef = useRef<HTMLElement>(null)
-  useCursorSpotlight(heroRef)
-
-  const ctaRef = useRef<HTMLAnchorElement>(null)
-  useMagnetic(ctaRef, 0.2, 100)
-
   return (
     <div className="min-h-screen flex flex-col pb-20 md:pb-0">
       <Header />
+      <Enhancements />
 
       <main className="flex-1">
         {/* ── Hero ── */}
-        <section ref={heroRef} className="relative overflow-hidden hero-spotlight">
-          <IsoGrid />
-          <div className="aurora-v2" aria-hidden="true" />
-          <div className="dot-grid" aria-hidden="true" />
+        <section className="relative overflow-hidden" aria-labelledby="hero-title">
+          <div className="v3-hero-bg" aria-hidden="true" />
 
-          <div className="relative mx-auto max-w-[1200px] px-8 py-28 sm:py-36 z-10">
+          <div className="relative mx-auto max-w-[1200px] px-6 sm:px-8 pt-20 pb-20 sm:pt-28 sm:pb-24 z-10">
             <div className="hero-grid">
               <div>
-                {/* Eyebrow */}
-                <div className="wa-section-eyebrow hero-enter" style={{ animationDelay: "0ms" }}>
-                  <span className="wa-section-eyebrow-dot" />
-                  Diagnóstico gratuito de 30 min
-                </div>
+                <Eyebrow>Mídia paga + IA aplicada · B2B e DTC</Eyebrow>
 
-                {/* Headline */}
-                <h1
-                  className="hero-enter"
-                  style={{
-                    animationDelay: "80ms",
-                    fontSize: "clamp(38px, 6.2vw, 84px)",
-                    fontWeight: 800,
-                    lineHeight: 1.04,
-                    letterSpacing: "-0.025em",
-                    color: "var(--fg-1)",
-                    marginTop: 20,
-                  }}
-                >
-                  Mídia paga com{" "}
-                  <em style={{ fontStyle: "italic", color: "var(--fg-2)" }}>dado real</em>{" "}
-                  —
-                  <br />
-                  <span className="wa-grad">e tudo que ela precisa para funcionar.</span>
+                <h1 id="hero-title" className="v3-h1">
+                  Mídia paga para quem já investe sério e quer saber{" "}
+                  <span className="v3-serif">o que cada real está comprando.</span>
                 </h1>
 
-                {/* Lead */}
-                <p
-                  className="hero-enter"
-                  style={{
-                    animationDelay: "160ms",
-                    marginTop: 24,
-                    fontSize: 18,
-                    lineHeight: 1.65,
-                    color: "var(--fg-2)",
-                    maxWidth: 520,
-                  }}
-                >
-                  <strong style={{ color: "var(--fg-1)" }}>Diagnóstico gratuito de 30 min:</strong> você sai com os 3
-                  maiores pontos de desperdício da sua conta de mídia paga, por escrito — sem pitch de venda.{" "}
-                  <strong style={{ color: "var(--fg-1)" }}>R$20M+</strong> gerenciados para marcas B2B e DTC.
+                <p className="v3-lead">
+                  Google, Meta e LinkedIn para empresas que investem a partir de R$20 mil por mês, com medição que fecha
+                  com o CRM e IA nas rotinas que hoje consomem o seu time. Você fala direto com quem executa.
                 </p>
 
-                {/* CTAs */}
-                <div
-                  className="hero-enter"
-                  style={{
-                    animationDelay: "240ms",
-                    marginTop: 40,
-                    display: "flex",
-                    gap: 16,
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <Button asChild size="lg" className="magnetic-btn">
-                    <a
-                      ref={ctaRef}
-                      href={bookingHref}
-                      target={isBookingExternal ? "_blank" : undefined}
-                      rel={isBookingExternal ? "noopener noreferrer" : undefined}
-                      onClick={() => trackBookingClick("hero")}
-                    >
-                      {bookingCtaLabels.hero}
-                      <ArrowRight className="ml-2 h-5 w-5 arrow-slide" />
-                    </a>
-                  </Button>
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackWhatsAppClick("hero")}
-                    className="md:hidden inline-flex items-center justify-center gap-2 px-6 rounded-lg text-sm font-medium text-white transition-opacity hover:opacity-90"
-                    style={{ backgroundColor: "#25D366", minHeight: 44 }}
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-                    </svg>
-                    Chamar no WhatsApp
-                  </a>
-                  <Button variant="outline" size="lg" asChild>
-                    <Link href="/portfolio">
-                      <Play className="mr-2 h-4 w-4" />
-                      Ver casos
-                    </Link>
-                  </Button>
+                <div className="v3-cta-row">
+                  <WhatsAppCta location="hero" />
+                  <EmailCta location="hero" />
                 </div>
+                <p className="v3-micro">{ctaLabels.primaryMicro}</p>
 
-                {/* Social proof — companies count */}
-                <div
-                  className="hero-enter"
-                  style={{
-                    animationDelay: "320ms",
-                    marginTop: 32,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 14,
-                  }}
-                >
-                  <div style={{ display: "flex" }}>
-                    {["#4f7ef7", "#7c3aed", "#0ea5e9", "#10b981"].map((color, i) => (
-                      <div
-                        key={i}
-                        style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: "50%",
-                          background: color,
-                          border: "2.5px solid var(--wa-bg, #0B0F14)",
-                          marginLeft: i > 0 ? -10 : 0,
-                        }}
-                      />
-                    ))}
+                <dl className="v3-proof">
+                  <div>
+                    <dt>R$20M+</dt>
+                    <dd>em mídia gerenciada na carreira</dd>
                   </div>
-                  <div style={{ fontSize: 13, color: "var(--fg-2)" }}>
-                    <strong style={{ color: "var(--fg-1)" }}>+40 empresas</strong> atendidas ao longo da carreira
+                  <div>
+                    <dt>+329%</dt>
+                    <dd>de leads com −65% de CPL</dd>
                   </div>
-                </div>
+                  <div>
+                    <dt>100+</dt>
+                    <dd>agentes de IA na operação</dd>
+                  </div>
+                </dl>
               </div>
 
-              {/* Hero visual */}
-              <div className="hero-enter" style={{ animationDelay: "200ms" }}>
+              <div className="v3-hero-visual">
                 <FloatingDashboard />
               </div>
             </div>
           </div>
 
-          {/* Stack marquee */}
           <div className="relative z-10 border-t border-border">
             <Marquee speed={50} />
           </div>
         </section>
 
-        {/* ── Services ── */}
-        <section className="py-24 border-t border-border" id="servicos">
-          <div className="mx-auto max-w-[1200px] px-8">
-            <div style={{ marginBottom: 56 }}>
-              <div className="wa-section-eyebrow">
-                <span className="wa-section-eyebrow-dot" />
-                Serviços
-              </div>
-              <h2 className="wa-section-h2" style={{ marginTop: 16 }}>
-                Mídia paga no centro.{" "}
-                <span className="wa-grad">O resto em torno disso.</span>
+        {/* ── Marcas ── */}
+        <section className="v3-brands" aria-label="Marcas com quem já trabalhei">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <p className="v3-brands__label">Marcas que já passaram pela nossa mesa</p>
+            <ul className="v3-brands__row">
+              {BRANDS.map((b) => (
+                <li key={b.name}>
+                  {b.src ? (
+                    <Image src={b.src} alt={b.name} width={b.w ?? 260} height={96} className="v3-brand-logo" />
+                  ) : (
+                    <span className="v3-brand-word">{b.name}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ── Problema ── */}
+        <section className="v3-section" aria-labelledby="problema-title">
+          <div className="mx-auto max-w-[900px] px-6 sm:px-8 text-center" data-reveal>
+            <Eyebrow center>O padrão que eu encontro</Eyebrow>
+            <h2 id="problema-title" className="v3-h2" style={{ marginTop: 20 }}>
+              A conta roda. <span className="v3-serif">Ninguém sabe dizer por que o CPA subiu.</span>
+            </h2>
+            <p className="v3-body" style={{ marginTop: 24, marginInline: "auto", maxWidth: 680 }}>
+              Relatório mensal bonito, otimização que ninguém explica, Performance Max disputando a sua própria busca de
+              marca e lance mexido sem supervisão. O problema raramente é falta de verba.{" "}
+              <mark className="v3-mark">É falta de critério.</mark>
+            </p>
+          </div>
+        </section>
+
+        {/* ── Serviços ── */}
+        <section className="v3-section v3-alt" id="servicos" aria-labelledby="servicos-title">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-head" data-reveal>
+              <Eyebrow>Serviços</Eyebrow>
+              <h2 id="servicos-title" className="v3-h2">
+                Mídia paga no centro. <span className="v3-serif">O resto a serviço dela.</span>
               </h2>
-              <p style={{ marginTop: 16, fontSize: 17, color: "var(--fg-2)", maxWidth: 520 }}>
-                Focamos em performance com mídia paga. Quando precisar de brand guide, landing page ou estratégia
-                full-funnel, fazemos — mas sempre a serviço do resultado em mídia.
+              <p className="v3-body">
+                Anúncio é o último metro. Quando a oferta, a landing ou a medição travam o resultado, resolvemos junto.
               </p>
             </div>
 
-            <div className="wa-services-grid">
-              {SERVICES.map((s) => (
-                <ServiceV3Card key={s.title} {...s} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Stats band ── */}
-        <section className="wa-stats-band" id="resultados">
-          <div className="wa-stats-grid">
-            {STATS.map((s) => (
-              <div key={s.value} style={{ textAlign: "center", padding: "8px 0" }}>
-                <div className="wa-stat-value-big">{s.value}</div>
-                <div
-                  style={{
-                    marginTop: 8,
-                    fontSize: 14,
-                    color: "var(--fg-3)",
-                    letterSpacing: "0.01em",
-                    lineHeight: 1.4,
-                  }}
+            <div className="v3-bento">
+              {SERVICES.map((s, i) => (
+                <article
+                  key={s.title}
+                  className="wa-spot v3-card"
+                  data-reveal
+                  style={{ transitionDelay: `${i * 70}ms` }}
                 >
-                  {s.label}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Process ── */}
-        <section className="py-24 border-t border-border" id="processo">
-          <div className="mx-auto max-w-[1200px] px-8">
-            <div style={{ marginBottom: 56 }}>
-              <div className="wa-section-eyebrow">
-                <span className="wa-section-eyebrow-dot" />
-                Processo
-              </div>
-              <h2 className="wa-section-h2" style={{ marginTop: 16 }}>
-                Como a gente <span className="wa-grad">trabalha.</span>
-              </h2>
-            </div>
-
-            <div className="wa-process-grid">
-              {PROCESS.map((step) => (
-                <div key={step.n} className="wa-process-step">
-                  <div className="wa-process-badge">{step.n}</div>
-                  <h3
-                    style={{
-                      marginTop: 20,
-                      fontSize: 18,
-                      fontWeight: 700,
-                      color: "var(--fg-1)",
-                    }}
-                  >
-                    {step.title}
-                  </h3>
-                  <p
-                    style={{
-                      marginTop: 10,
-                      fontSize: 15,
-                      color: "var(--fg-2)",
-                      lineHeight: 1.65,
-                    }}
-                  >
-                    {step.desc}
+                  <div className="v3-card__icon">{s.icon}</div>
+                  <h3 className="v3-h3">{s.title}</h3>
+                  <p className="v3-card__desc">{s.desc}</p>
+                  <ul className="v3-checks">
+                    {s.bullets.map((b) => (
+                      <li key={b}>
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="v3-card__format">
+                    <span>Formato</span>
+                    {s.format}
                   </p>
-                </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
         {/* ── Cases ── */}
-        <section className="py-24 border-t border-border" id="cases">
-          <div className="mx-auto max-w-[1200px] px-8">
-            <div style={{ marginBottom: 56 }}>
-              <div className="wa-section-eyebrow">
-                <span className="wa-section-eyebrow-dot" />
-                Cases
-              </div>
-              <h2 className="wa-section-h2" style={{ marginTop: 16 }}>
-                Prova, <span className="wa-grad">não promessa.</span>
+        <section className="v3-section" id="cases" aria-labelledby="cases-title">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-head" data-reveal>
+              <Eyebrow>Cases</Eyebrow>
+              <h2 id="cases-title" className="v3-h2">
+                Prova, <span className="v3-serif">não promessa.</span>
               </h2>
-              <p style={{ marginTop: 16, fontSize: 17, color: "var(--fg-2)", maxWidth: 520 }}>
-                Recortes de campanhas reais. Números auditáveis, com permissão dos clientes.
+              <p className="v3-body">
+                Clientes anonimizados por confidencialidade. Os números são reais e o detalhe de cada projeto aparece na
+                conversa.
               </p>
             </div>
 
-            <div className="wa-cases-grid">
-              {/* Case 1 — App de cuidadores */}
-              <Link href="/portfolio" className="wa-case-card">
-                <div className="wa-case-cover wa-case-cover-1" style={{ position: "relative" }}>
-                  <span className="wa-case-tag">App de cuidadores · Google + Meta</span>
-                  <div style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-60%)", opacity: 0.25, pointerEvents: "none" }}>
-                    <svg width="72" height="90" viewBox="0 0 72 90" fill="none">
-                      <rect x="8" y="0" width="56" height="90" rx="10" stroke="white" strokeWidth="2" />
-                      <rect x="20" y="7" width="32" height="4" rx="2" fill="white" fillOpacity="0.7" />
-                      <polyline points="12,70 24,56 36,63 50,42 60,28" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                      <circle cx="60" cy="28" r="3.5" fill="white" />
-                    </svg>
-                  </div>
-                  <div className="wa-case-cover-chart">
-                    <svg viewBox="0 0 300 90" preserveAspectRatio="none" style={{ width: "100%", height: "100%" }}>
-                      <defs>
-                        <linearGradient id="cg1" x1="0" x2="0" y1="0" y2="1">
-                          <stop offset="0%" stopColor="white" stopOpacity="0.4" />
-                          <stop offset="100%" stopColor="white" stopOpacity="0" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0 78 L50 68 L100 60 L150 44 L200 28 L250 14 L300 5" fill="none" stroke="white" strokeOpacity="0.9" strokeWidth="2.5" strokeLinecap="round" />
-                      <path d="M0 78 L50 68 L100 60 L150 44 L200 28 L250 14 L300 5 L300 90 L0 90 Z" fill="url(#cg1)" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="wa-case-body">
-                  <h3>App de cuidadores: +329% de leads qualificados com -65% no CPL.</h3>
-                  <p style={{ marginTop: 8, fontSize: 14, color: "var(--fg-3)", lineHeight: 1.6 }}>
-                    Reformulamos o formulário de captação com foco em qualificação mobile-first, aumentando de 34,8% para 60,8% a taxa de leads que viraram orçamentos. Operação escalada de R$8k para R$20k/mês mantendo CPL.
-                  </p>
-                  <div className="wa-case-metrics">
-                    <div><strong>+329%</strong><span>Leads</span></div>
-                    <div><strong>−65%</strong><span>CPL</span></div>
-                    <div><strong>60,8%</strong><span>Taxa de orçamento</span></div>
-                  </div>
-                </div>
-              </Link>
-
-              {/* Case 2 — Plataforma de concursos */}
-              <Link href="/portfolio" className="wa-case-card">
-                <div className="wa-case-cover wa-case-cover-2" style={{ position: "relative" }}>
-                  <span className="wa-case-tag">Edtech · Google + Meta + CRM</span>
-                  <div style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-60%)", opacity: 0.25, pointerEvents: "none" }}>
-                    <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
-                      <rect x="4" y="48" width="12" height="20" rx="2" fill="white" />
-                      <rect x="20" y="34" width="12" height="34" rx="2" fill="white" />
-                      <rect x="36" y="18" width="12" height="50" rx="2" fill="white" />
-                      <rect x="52" y="4" width="12" height="64" rx="2" fill="white" />
-                      <path d="M4 48 L64 4" stroke="white" strokeWidth="1.5" strokeDasharray="3 2.5" strokeLinecap="round" />
-                    </svg>
-                  </div>
-                  <div className="wa-case-cover-chart">
-                    <svg viewBox="0 0 300 90" preserveAspectRatio="none" style={{ width: "100%", height: "100%" }}>
-                      <defs>
-                        <linearGradient id="cg2" x1="0" x2="0" y1="0" y2="1">
-                          <stop offset="0%" stopColor="white" stopOpacity="0.35" />
-                          <stop offset="100%" stopColor="white" stopOpacity="0" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0 80 L50 72 L100 58 L150 38 L200 22 L250 12 L300 5" fill="none" stroke="white" strokeOpacity="0.85" strokeWidth="2.5" strokeLinecap="round" />
-                      <path d="M0 80 L50 72 L100 58 L150 38 L200 22 L250 12 L300 5 L300 90 L0 90 Z" fill="url(#cg2)" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="wa-case-body">
-                  <h3>Plataforma de concursos: +85% de receita com -13% no CPA.</h3>
-                  <p style={{ marginTop: 8, fontSize: 14, color: "var(--fg-3)", lineHeight: 1.6 }}>
-                    Oferta estruturada de ponta a ponta — da campanha ao lifecycle. Paid search e Meta integrados com CRM e ativação de base, levando o app a 2,3M de acessos mensais e 28,1% de market share no segmento.
-                  </p>
-                  <div className="wa-case-metrics">
-                    <div><strong>+85%</strong><span>Receita</span></div>
-                    <div><strong>−13%</strong><span>CPA</span></div>
-                    <div><strong>28,1%</strong><span>Market share</span></div>
-                  </div>
-                </div>
-              </Link>
-
-              {/* Case 3 — Instituição de ensino */}
-              <Link href="/portfolio" className="wa-case-card">
-                <div className="wa-case-cover wa-case-cover-3" style={{ position: "relative" }}>
-                  <span className="wa-case-tag">Educação superior · Google + Meta + Organic</span>
-                  <div style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-60%)", opacity: 0.25, pointerEvents: "none" }}>
-                    <svg width="76" height="72" viewBox="0 0 76 72" fill="none">
-                      <path d="M38 6 L72 20 L38 34 L4 20 Z" stroke="white" strokeWidth="2" strokeLinejoin="round" />
-                      <path d="M18 27 V44 C18 50 28 55 38 55 C48 55 58 50 58 44 V27" stroke="white" strokeWidth="2" strokeLinecap="round" />
-                      <path d="M72 20 V38" stroke="white" strokeWidth="2" strokeLinecap="round" />
-                      <circle cx="72" cy="42" r="3" fill="white" />
-                    </svg>
-                  </div>
-                  <div className="wa-case-cover-chart">
-                    <svg viewBox="0 0 300 90" preserveAspectRatio="none" style={{ width: "100%", height: "100%" }}>
-                      <defs>
-                        <linearGradient id="cg3" x1="0" x2="0" y1="0" y2="1">
-                          <stop offset="0%" stopColor="white" stopOpacity="0.35" />
-                          <stop offset="100%" stopColor="white" stopOpacity="0" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0 78 L60 68 L110 55 L160 36 L210 20 L260 10 L300 4" fill="none" stroke="white" strokeOpacity="0.85" strokeWidth="2.5" strokeLinecap="round" />
-                      <path d="M0 78 L60 68 L110 55 L160 36 L210 20 L260 10 L300 4 L300 90 L0 90 Z" fill="url(#cg3)" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="wa-case-body">
-                  <h3>Instituição de ensino: +30.000 leads/mês integrando paid, orgânico e lançamentos.</h3>
-                  <p style={{ marginTop: 8, fontSize: 14, color: "var(--fg-3)", lineHeight: 1.6 }}>
-                    Coordenação de aquisição no lançamento simultâneo de 3 cursos de pós-graduação. Captação recorde com mídia paga, orgânico e comercial medindo e otimizando pelo mesmo funil.
-                  </p>
-                  <div className="wa-case-metrics">
-                    <div><strong>+30k</strong><span>Leads/mês</span></div>
-                    <div><strong>3</strong><span>Cursos lançados</span></div>
-                    <div><strong>Recorde</strong><span>Captação</span></div>
-                  </div>
-                </div>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Pre-contact CTA ── */}
-        <section className="wa-cta-section">
-          <div className="wa-cta-inner">
-            <div className="wa-section-eyebrow" style={{ justifyContent: "center" }}>
-              <span className="wa-section-eyebrow-dot" />
-              Disponível para novos projetos
-            </div>
-            <h2 style={{ marginTop: 24 }}>
-              Pronto para parar de{" "}
-              <em style={{ fontStyle: "italic", color: "var(--fg-2)" }}>achar</em>
-              <br />
-              e começar a{" "}
-              <em style={{ fontStyle: "italic", color: "var(--fg-2)" }}>saber?</em>
-            </h2>
-            <p
-              style={{
-                marginTop: 20,
-                color: "var(--fg-2)",
-                maxWidth: 460,
-                margin: "20px auto 0",
-                lineHeight: 1.65,
-              }}
-            >
-              Diagnóstico gratuito de 30 min. Você sai com os 3 maiores pontos de desperdício
-              da sua conta de mídia paga, por escrito — mesmo que decida não seguir com a gente.
-            </p>
-            <div
-              style={{
-                marginTop: 40,
-                display: "flex",
-                gap: 16,
-                justifyContent: "center",
-                flexWrap: "wrap",
-              }}
-            >
-              <Button asChild size="lg" className="magnetic-btn">
-                <a
-                  href={bookingHref}
-                  target={isBookingExternal ? "_blank" : undefined}
-                  rel={isBookingExternal ? "noopener noreferrer" : undefined}
-                  onClick={() => trackBookingClick("pre_contact")}
+            <div className="v3-cases">
+              {CASES.map((c, i) => (
+                <article
+                  key={c.title}
+                  className={`wa-spot v3-case ${c.featured ? "v3-case--featured" : ""} ${i === CASES.length - 1 ? "v3-case--full" : ""}`}
+                  data-reveal
+                  style={{ transitionDelay: `${(i % 3) * 70}ms` }}
                 >
-                  {bookingCtaLabels.preContact}
-                  <ArrowRight className="ml-2 h-5 w-5 arrow-slide" />
-                </a>
-              </Button>
-              <Button variant="outline" size="lg" asChild>
-                <a href="mailto:lucaswmguimaraes@gmail.com">
-                  <Mail className="mr-2 h-4 w-4" />
-                  lucaswmguimaraes@gmail.com
-                </a>
-              </Button>
+                  {c.featured && <span className="v3-beam" aria-hidden="true" />}
+                  <span className="v3-case__tag">{c.tag}</span>
+                  <h3 className="v3-case__title">{c.title}</h3>
+                  <p className="v3-case__body">{c.body}</p>
+                  <dl className="v3-case__metrics">
+                    {c.metrics.map(([v, l]) => (
+                      <div key={l}>
+                        <dt>{v}</dt>
+                        <dd>{l}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </article>
+              ))}
+            </div>
+
+            <div style={{ marginTop: 32 }} data-reveal>
+              <Link href="/portfolio" className="wa-cta-link">
+                Ver os cases em detalhe <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* ── Contact form ── */}
-        <section id="contact" className="py-20 border-t border-border">
-          <div className="mx-auto max-w-[1200px] px-8">
-            <div className="max-w-xl mx-auto" style={{ textAlign: "center" }}>
-              <div className="wa-section-eyebrow" style={{ justifyContent: "center" }}>
-                <span className="wa-section-eyebrow-dot" />
-                Próximo passo
-              </div>
-              <h2 className="wa-section-h2" style={{ marginTop: 16 }}>
-                Agende seu diagnóstico gratuito.
+        {/* ── O que a gente constrói ── */}
+        <section className="v3-section v3-alt" id="construimos" aria-labelledby="build-title">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-head" data-reveal>
+              <Eyebrow>O que a gente constrói</Eyebrow>
+              <h2 id="build-title" className="v3-h2">
+                Além da mídia: <span className="v3-serif">o sistema que faz ela compor.</span>
               </h2>
-              <p style={{ marginTop: 12, color: "var(--fg-2)" }}>
-                30 min, sem pitch de venda — você sai com os 3 maiores pontos de desperdício da
-                sua conta, por escrito.
+              <p className="v3-body">
+                Ferramentas que já rodam em operações reais e ficam com você. Nada de caixa-preta.
               </p>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackWhatsAppClick("contact_section")}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium text-white w-fit transition-opacity hover:opacity-90"
-                style={{ backgroundColor: "#25D366", marginTop: 24 }}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-                </svg>
-                Chamar no WhatsApp agora
-              </a>
-              <p style={{ marginTop: 24, fontSize: 14, color: "var(--fg-3)" }}>
-                Ou, se preferir, deixe seu contexto que eu respondo em até 24h:
-              </p>
-              <div style={{ marginTop: 16, textAlign: "left" }}>
+            </div>
+
+            <div className="v3-bento v3-bento--build">
+              {BUILDS.map((b, i) => (
+                <article
+                  key={b.title}
+                  className={`wa-spot v3-card v3-build ${b.span === "wide" ? "v3-span-2" : ""}`}
+                  data-reveal
+                  style={{ transitionDelay: `${(i % 3) * 70}ms` }}
+                >
+                  <p className="v3-build__stat">{b.stat}</p>
+                  <p className="v3-build__statlabel">{b.statLabel}</p>
+                  <h3 className="v3-h3">{b.title}</h3>
+                  <p className="v3-card__desc">{b.desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Quem conduz ── */}
+        <section className="v3-section" id="quem" aria-labelledby="quem-title">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-founder wa-spot" data-reveal>
+              <div className="v3-founder__photo">
+                <Image
+                  src="/lucas-guimaraes.webp"
+                  alt="Lucas Guimarães, fundador da Wisdom Agency, palestrando"
+                  width={560}
+                  height={700}
+                  sizes="(max-width: 800px) 160px, 240px"
+                />
+              </div>
+              <div>
+                <Eyebrow>Quem conduz</Eyebrow>
+                <h2 id="quem-title" className="v3-h2" style={{ marginTop: 16 }}>
+                  Lucas Guimarães. <span className="v3-serif">Quem desenha é quem executa.</span>
+                </h2>
+                <p className="v3-body" style={{ marginTop: 16 }}>
+                  Mais de 5 anos em growth e mídia paga, com passagem por operações in-house e de agência em healthtech,
+                  edtech, educação superior, serviços B2B e e-commerce. Já liderei time de 8 pessoas e contas de mais de
+                  R$1 milhão por mês. A Wisdom nasceu para entregar esse nível de critério sem a camada de repasse.
+                </p>
+                <dl className="v3-founder__facts">
+                  <div>
+                    <dt>R$20M+</dt>
+                    <dd>em mídia gerenciada</dd>
+                  </div>
+                  <div>
+                    <dt>R$1M+/mês</dt>
+                    <dd>maior conta sob gestão</dd>
+                  </div>
+                  <div>
+                    <dt>8 pessoas</dt>
+                    <dd>no maior time liderado</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Como funciona ── */}
+        <section className="v3-section v3-alt" id="como-funciona" aria-labelledby="como-title">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-head" data-reveal>
+              <Eyebrow>Como funciona</Eyebrow>
+              <h2 id="como-title" className="v3-h2">
+                Do primeiro contato <span className="v3-serif">ao trimestre seguinte.</span>
+              </h2>
+            </div>
+
+            <ol className="v3-timeline" data-reveal>
+              {STEPS.map((s) => (
+                <li key={s.n} className="v3-step">
+                  <span className="v3-step__n">{s.n}</span>
+                  <div>
+                    <h3 className="v3-h3">
+                      {s.title} <span className="v3-step__days">{s.days}</span>
+                    </h3>
+                    <p className="v3-card__desc">{s.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <div className="v3-inline-cta" data-reveal>
+              <p>O primeiro passo leva uma mensagem.</p>
+              <WhatsAppCta location="processo" size="md" />
+            </div>
+          </div>
+        </section>
+
+        {/* ── Para quem é ── */}
+        <section className="v3-section" id="para-quem" aria-labelledby="fit-title">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-head" data-reveal>
+              <Eyebrow>Para quem é</Eyebrow>
+              <h2 id="fit-title" className="v3-h2">
+                Funciona melhor <span className="v3-serif">para quem já passou do teste.</span>
+              </h2>
+            </div>
+            <div className="v3-fit">
+              <div className="v3-fit__col v3-fit__col--yes" data-reveal>
+                <h3 className="v3-h3">É para você se</h3>
+                <ul>
+                  {FIT_YES.map((t) => (
+                    <li key={t}>
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="v3-fit__col" data-reveal style={{ transitionDelay: "80ms" }}>
+                <h3 className="v3-h3">Não é para você se</h3>
+                <ul>
+                  {FIT_NO.map((t) => (
+                    <li key={t}>
+                      <Minus className="h-4 w-4" aria-hidden="true" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── FAQ ── */}
+        <section className="v3-section v3-alt" id="faq" aria-labelledby="faq-title">
+          <div className="mx-auto max-w-[860px] px-6 sm:px-8">
+            <div className="v3-head" data-reveal>
+              <Eyebrow>Perguntas frequentes</Eyebrow>
+              <h2 id="faq-title" className="v3-h2">
+                O que costumam <span className="v3-serif">perguntar antes.</span>
+              </h2>
+            </div>
+            <div className="v3-faq" data-reveal>
+              {FAQ.map((f) => (
+                <details key={f.q}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        </section>
+
+        {/* ── Contato ── */}
+        <section id="contato" className="v3-section v3-contact" aria-labelledby="contato-title">
+          <span id="contact" aria-hidden="true" />
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-contact__grid">
+              <div data-reveal>
+                <Eyebrow>Contato</Eyebrow>
+                <h2 id="contato-title" className="v3-h2" style={{ marginTop: 16 }}>
+                  Vamos conversar <span className="v3-serif">sobre a sua operação.</span>
+                </h2>
+                <p className="v3-body" style={{ marginTop: 16 }}>
+                  O caminho mais rápido é o WhatsApp. Se preferir escrever com calma, use o e-mail ou deixe um brief. A
+                  resposta é pessoal, em até 1 dia útil.
+                </p>
+                <div className="v3-cta-row" style={{ marginTop: 28 }}>
+                  <WhatsAppCta location="contato" />
+                  <EmailCta location="contato" variant="outline" label={ctaLabels.emailLong} />
+                </div>
+                <ul className="v3-checks" style={{ marginTop: 28 }}>
+                  <li>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    Atendimento direto, sem repasse
+                  </li>
+                  <li>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    Sem deck genérico
+                  </li>
+                  <li>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    Se não fizer sentido, você ouve isso na primeira conversa
+                  </li>
+                </ul>
+              </div>
+              <div className="v3-brief" data-reveal style={{ transitionDelay: "80ms" }}>
+                <h3 className="v3-h3">Prefere mandar um brief?</h3>
+                <p className="v3-card__desc" style={{ marginBottom: 20 }}>
+                  Quatro campos. Bom para quem precisa de aprovação interna antes de conversar.
+                </p>
                 <ContactForm />
               </div>
             </div>
