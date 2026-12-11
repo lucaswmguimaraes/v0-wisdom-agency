@@ -62,10 +62,38 @@ const VIDEO_STEPS = [
 ]
 
 const TABS = [
-  { id: "dash", label: "Dashboard de performance", pillars: ["Mídia paga", "GA4", "CRM", "Vendas"], icon: BarChart3 },
-  { id: "form", label: "Formulário que qualifica", pillars: ["CRO", "Landing page"], icon: ClipboardList },
-  { id: "jz", label: "Sistema de criativos", pillars: ["Social media", "Imagem com IA"], icon: Layers },
-  { id: "video", label: "Vídeo feito com IA", pillars: ["Vídeo com IA", "Conteúdo"], icon: Clapperboard },
+  {
+    id: "dash",
+    label: "Dashboard de performance",
+    pillars: ["Mídia paga", "GA4", "CRM", "Vendas"],
+    icon: BarChart3,
+    value:
+      "Você abre um link e vê, num lugar só, quanto investiu, de onde vieram os clientes, quais anúncios funcionam melhor e quanto virou venda. Sem pedir relatório e sem juntar planilha.",
+  },
+  {
+    id: "form",
+    label: "Formulário que qualifica",
+    pillars: ["CRO", "Landing page"],
+    icon: ClipboardList,
+    value:
+      "Menos gente desiste no meio do pedido de orçamento, e o seu comercial recebe cada contato já sabendo o que a pessoa precisa, onde e com que urgência.",
+  },
+  {
+    id: "jz",
+    label: "Sistema de criativos",
+    pillars: ["Social media", "Imagem com IA"],
+    icon: Layers,
+    value:
+      "Um aplicativo na palma da mão: o empresário vê o calendário do mês, gera a imagem do post com IA, aprova e agenda no Instagram em poucos toques, sem depender de designer a cada publicação.",
+  },
+  {
+    id: "video",
+    label: "Vídeo feito com IA",
+    pillars: ["Vídeo com IA", "Conteúdo"],
+    icon: Clapperboard,
+    value:
+      "Vídeos para anúncios e redes sem câmera, estúdio ou edição manual: do roteiro ao arquivo pronto em todos os formatos, com a voz da sua marca.",
+  },
 ] as const
 
 type TabId = (typeof TABS)[number]["id"]
@@ -104,6 +132,10 @@ export function Showcase() {
       </div>
 
       <div className="pr-panel" role="tabpanel" id={`pr-panel-${tab}`} aria-labelledby={`pr-tab-${tab}`} key={tab}>
+        <div className="pr-value">
+          <span className="pr-value__label">Na prática, para o seu negócio</span>
+          <p>{TABS.find((t) => t.id === tab)?.value}</p>
+        </div>
         {tab === "dash" && <DashPanel />}
         {tab === "form" && <FormPanel />}
         {tab === "jz" && <StudioPanel />}

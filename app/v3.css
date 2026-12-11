@@ -2095,3 +2095,36 @@ section[id] {
     padding: 2px 6px;
   }
 }
+
+/* Na prática · linha de valor para quem não é técnico */
+.pr-value {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  border-left: 3px solid #3b82f6;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.12), rgba(22, 28, 37, 0.4) 70%);
+}
+.pr-value__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wa-blue-300);
+}
+.pr-value p {
+  max-width: 900px;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--fg-1);
+  text-wrap: pretty;
+}
+@media (max-width: 640px) {
+  .pr-value {
+    padding: 16px 18px;
+  }
+}
