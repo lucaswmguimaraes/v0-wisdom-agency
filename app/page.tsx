@@ -18,7 +18,7 @@ import { Header } from "@/components/wisdom/header"
 import { Footer } from "@/components/wisdom/footer"
 import { ContactForm } from "@/components/wisdom/contact-form"
 import { MobileStickyCta } from "@/components/wisdom/mobile-sticky-cta"
-import { FloatingDashboard } from "@/components/wisdom/floating-dashboard"
+import { HeroPanel } from "@/components/wisdom/hero-panel"
 import { Marquee } from "@/components/wisdom/marquee"
 import { WhatsAppCta, EmailCta } from "@/components/wisdom/contact-cta"
 import { Enhancements } from "@/components/wisdom/enhancements"
@@ -310,7 +310,7 @@ export default function LandingPage() {
         <section className="relative overflow-hidden" aria-labelledby="hero-title">
           <div className="v3-hero-bg" aria-hidden="true" />
 
-          <div className="relative mx-auto max-w-[1200px] px-6 sm:px-8 pt-20 pb-20 sm:pt-28 sm:pb-24 z-10">
+          <div className="relative mx-auto max-w-[1200px] px-6 sm:px-8 pt-10 pb-14 sm:pt-14 sm:pb-16 z-10">
             <div className="hero-grid">
               <div>
                 <Eyebrow>Mídia paga + IA aplicada · B2B e DTC</Eyebrow>
@@ -348,7 +348,7 @@ export default function LandingPage() {
               </div>
 
               <div className="v3-hero-visual">
-                <FloatingDashboard />
+                <HeroPanel />
               </div>
             </div>
           </div>
@@ -447,8 +447,8 @@ export default function LandingPage() {
             <div data-reveal>
             <Carousel label="Cases" variant="cases">
               {CASES.map((c) => (
-                <article key={c.title} className={`wa-spot v3-case ${c.featured ? "v3-case--featured" : ""}`}>
-                  {c.featured && <span className="v3-beam" aria-hidden="true" />}
+                <article key={c.title} className="wa-spot v3-case">
+                  <span className="v3-beam" aria-hidden="true" />
                   <span className="v3-case__tag">{c.tag}</span>
                   <h3 className="v3-case__title">{c.title}</h3>
                   <p className="v3-case__body">{c.body}</p>
