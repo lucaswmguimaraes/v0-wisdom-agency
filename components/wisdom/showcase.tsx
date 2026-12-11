@@ -1,8 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import { useState } from "react"
-import { BarChart3, ClipboardList, Layers } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { BarChart3, ClipboardList, Clapperboard, Layers } from "lucide-react"
 
 type Hotspot = { x: number; y: number; title: string; desc: string }
 type Screen = { label: string; src: string; w: number; h: number; spots: Hotspot[] }
@@ -36,28 +36,36 @@ const DASH_SCREENS: Screen[] = [
 
 const FORM_NOTES = {
   antes: [
-    "Um formulário só para três públicos diferentes",
-    "Campo de mensagem aberta, sem qualificação",
-    "Lead chegava sem contexto para o comercial",
+    "Emojis no lugar de ícones",
+    "Uma barra de progresso contínua, sem marcos",
+    "Botão Continuar em todas as etapas",
   ],
   depois: [
-    "Cinco etapas curtas com barra de progresso",
-    "A primeira pergunta separa família, cuidador e dúvida",
-    "Respostas viram score do lead no CRM",
+    "Ícones próprios e progresso dividido por etapa",
+    "Avança sozinho quando a pessoa escolhe a opção",
+    "Selo de atendimento por região e resumo antes dos dados de contato",
   ],
 }
 
-const JZ_STEPS = [
-  { title: "Peça-mestre", desc: "Uma direção de arte por campanha, com produto real e oferta dentro das áreas seguras.", imgs: ["/pratica/jz-feed.webp"] },
-  { title: "Um criativo, três formatos", desc: "Feed, stories e reels saem do mesmo arquivo, sem refazer à mão a cada formato.", imgs: ["/pratica/jz-feed.webp", "/pratica/jz-stories.webp"] },
-  { title: "Variações de ângulo", desc: "Elenco fixo e variações por ângulo para testar no algoritmo sem repetir o mesmo anúncio.", imgs: ["/pratica/jz-rafa.webp", "/pratica/jz-feed.webp"] },
-  { title: "Orgânico no calendário", desc: "Posts de conteúdo entram no mesmo fluxo de aprovação e agenda dos anúncios.", imgs: ["/pratica/jz-post-1.webp", "/pratica/jz-post-2.webp"] },
+const STUDIO_STEPS = [
+  { title: "Calendário do mês", desc: "Cada dia já nasce com camisa, pilar editorial e status: a gerar, para aprovar ou publicado.", src: "/pratica/studio-calendario.webp", w: 1080, h: 637 },
+  { title: "Pauta do dia", desc: "Gancho, cena de referência e personagens definidos antes de gerar qualquer imagem.", src: "/pratica/studio-pauta.webp", w: 1110, h: 415 },
+  { title: "Post e stories gerados", desc: "A IA gera o post de feed e uma sequência de stories com produto, preço e enquete, no padrão da marca.", src: "/pratica/studio-pedido.webp", w: 1110, h: 637 },
+  { title: "Aprovar e publicar", desc: "Uma pessoa revisa, ajusta a legenda e aprova. O Studio publica ou agenda direto no Instagram.", src: "/pratica/studio-aprovar.webp", w: 1110, h: 637 },
+]
+
+const VIDEO_STEPS = [
+  { title: "Roteiro a partir de um case real", desc: "Agentes de conteúdo escrevem o roteiro com base em um aprendizado de cliente, só com percentuais e sem nomes." },
+  { title: "Voz clonada", desc: "A narração é a voz do Lucas, clonada por IA, com revisão de pronúncia antes de gerar." },
+  { title: "Trilha e efeitos gerados por IA", desc: "Música e efeitos sonoros criados sob medida para o ritmo do roteiro." },
+  { title: "Animação em código e QA automático", desc: "Cenas animadas no kit visual da marca e checagem automática de volume, margens e legendas em cada formato." },
 ]
 
 const TABS = [
-  { id: "dash", label: "Dashboard de performance", client: "App de cuidadores", icon: BarChart3 },
-  { id: "form", label: "Formulário que qualifica", client: "App de cuidadores", icon: ClipboardList },
-  { id: "jz", label: "Criativos em escala", client: "E-commerce de camisas", icon: Layers },
+  { id: "dash", label: "Dashboard de performance", pillars: ["Mídia paga", "GA4", "CRM", "Vendas"], icon: BarChart3 },
+  { id: "form", label: "Formulário que qualifica", pillars: ["CRO", "Landing page"], icon: ClipboardList },
+  { id: "jz", label: "Sistema de criativos", pillars: ["Social media", "Imagem com IA"], icon: Layers },
+  { id: "video", label: "Vídeo feito com IA", pillars: ["Vídeo com IA", "Conteúdo"], icon: Clapperboard },
 ] as const
 
 type TabId = (typeof TABS)[number]["id"]
@@ -81,9 +89,15 @@ export function Showcase() {
               className={`pr-tab ${on ? "is-on" : ""}`}
               onClick={() => setTab(t.id)}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="pr-tab__label">{t.label}</span>
-              <span className="pr-tab__client">{t.client}</span>
+              <span className="pr-tab__head">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span className="pr-tab__label">{t.label}</span>
+              </span>
+              <span className="pr-tab__pillars">
+                {t.pillars.map((p) => (
+                  <span key={p}>{p}</span>
+                ))}
+              </span>
             </button>
           )
         })}
@@ -92,17 +106,21 @@ export function Showcase() {
       <div className="pr-panel" role="tabpanel" id={`pr-panel-${tab}`} aria-labelledby={`pr-tab-${tab}`} key={tab}>
         {tab === "dash" && <DashPanel />}
         {tab === "form" && <FormPanel />}
-        {tab === "jz" && <JerzzyPanel />}
+        {tab === "jz" && <StudioPanel />}
+        {tab === "video" && <VideoPanel />}
       </div>
     </div>
   )
+}
+
+function Context({ children }: { children: React.ReactNode }) {
+  return <p className="pr-context">{children}</p>
 }
 
 function DashPanel() {
   const [screen, setScreen] = useState(0)
   const [spot, setSpot] = useState(0)
   const s = DASH_SCREENS[screen]
-  const active = s.spots[spot]
 
   return (
     <div className="pr-grid">
@@ -133,6 +151,7 @@ function DashPanel() {
       </div>
 
       <div className="pr-side">
+        <Context>App de cuidadores · mídia, GA4 e CRM num painel só</Context>
         <div className="pr-seg" role="group" aria-label="Tela do painel">
           {DASH_SCREENS.map((d, i) => (
             <button
@@ -148,19 +167,7 @@ function DashPanel() {
             </button>
           ))}
         </div>
-        <ol className="pr-list">
-          {s.spots.map((h, i) => (
-            <li key={h.title}>
-              <button className={i === spot ? "is-on" : ""} onClick={() => setSpot(i)} aria-pressed={i === spot}>
-                <span className="pr-list__n">{i + 1}</span>
-                <span>
-                  <strong>{h.title}</strong>
-                  {i === spot && <span className="pr-list__desc">{active.desc}</span>}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
+        <StepList items={s.spots} active={spot} onPick={setSpot} />
         <p className="pr-note">Clique nos pontos da tela. Valores borrados para proteger o cliente.</p>
       </div>
     </div>
@@ -169,29 +176,55 @@ function DashPanel() {
 
 function FormPanel() {
   const [view, setView] = useState<"antes" | "depois">("depois")
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    if (view === "depois") {
+      v.currentTime = 0
+      v.play().catch(() => {})
+    } else {
+      v.pause()
+    }
+  }, [view])
+
   return (
     <div className="pr-grid">
-      <div className="pr-stage pr-stage--form">
+      <div className="pr-stage pr-stage--center">
         <div className={`pr-form ${view === "antes" ? "is-antes" : ""}`}>
           <figure className="pr-form__item pr-form__item--antes" aria-hidden={view !== "antes"}>
-            <div className="pr-browser">
-              <div className="pr-browser__bar" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <span>versão anterior · 2025</span>
-              </div>
-              <Image src="/pratica/form-antes.webp" alt="Formulário antigo: campos de nome, WhatsApp, assunto e mensagem numa tela só" width={560} height={370} sizes="(max-width: 900px) 100vw, 560px" />
+            <div className="pr-phone">
+              <Image
+                src="/pratica/form-antes.webp"
+                alt="Primeira versão do formulário em etapas, com emojis e barra de progresso contínua"
+                width={430}
+                height={860}
+                sizes="260px"
+              />
             </div>
+            <figcaption>1ª versão · abril de 2026</figcaption>
           </figure>
           <figure className="pr-form__item pr-form__item--depois" aria-hidden={view !== "depois"}>
             <div className="pr-phone">
-              <Image src="/pratica/form-depois.webp" alt="Formulário novo: etapa 1 de 5, com três opções em cards e barra de progresso" width={560} height={851} sizes="280px" />
+              <video
+                ref={videoRef}
+                src="/pratica/form-navegacao.mp4"
+                poster="/pratica/form-navegacao-poster.webp"
+                muted
+                loop
+                playsInline
+                autoPlay
+                preload="metadata"
+                aria-label="Navegação pelo formulário atual, da etapa 1 até a etapa 5"
+              />
             </div>
+            <figcaption>Versão atual · etapas 1 a 5</figcaption>
           </figure>
         </div>
       </div>
       <div className="pr-side">
+        <Context>App de cuidadores · formulário de orçamento</Context>
         <div className="pr-seg" role="group" aria-label="Versão do formulário">
           <button className={view === "antes" ? "is-on" : ""} aria-pressed={view === "antes"} onClick={() => setView("antes")}>
             Antes
@@ -200,49 +233,94 @@ function FormPanel() {
             Depois
           </button>
         </div>
-        <ul className={`pr-checks ${view === "antes" ? "is-antes" : ""}`}>
+        <ul className={`pr-checks ${view === "antes" ? "is-antes" : ""}`} key={view}>
           {FORM_NOTES[view].map((n) => (
             <li key={n}>{n}</li>
           ))}
         </ul>
-        <p className="pr-note">
-          Mesmo site, mesma mídia. O que mudou foi o caminho do clique até a conversa com o comercial.
-        </p>
+        <p className="pr-note">Mesma mídia, mesmo público. O que mudou foi o caminho do clique até o comercial.</p>
       </div>
     </div>
   )
 }
 
-function JerzzyPanel() {
+function StudioPanel() {
   const [step, setStep] = useState(0)
-  const s = JZ_STEPS[step]
+  const s = STUDIO_STEPS[step]
   return (
     <div className="pr-grid">
-      <div className="pr-stage pr-stage--jz">
-        <div className={`pr-jz pr-jz--${s.imgs.length}`} key={step}>
-          {s.imgs.map((src, i) => (
-            <div key={src + i} className="pr-jz__card" style={{ animationDelay: `${i * 90}ms` }}>
-              <Image src={src} alt="" width={src.includes("stories") ? 400 : 540} height={src.includes("stories") ? 711 : 675} sizes="(max-width: 900px) 50vw, 320px" />
-            </div>
-          ))}
+      <div className="pr-stage">
+        <div className="pr-browser">
+          <div className="pr-browser__bar" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <span>studio de conteúdo · e-commerce de camisas</span>
+          </div>
+          <div className="pr-shot pr-shot--studio" key={step}>
+            <Image src={s.src} alt={`Studio de conteúdo: ${s.title}`} width={s.w} height={s.h} sizes="(max-width: 900px) 100vw, 760px" />
+          </div>
         </div>
       </div>
       <div className="pr-side">
-        <ol className="pr-list pr-list--steps">
-          {JZ_STEPS.map((j, i) => (
-            <li key={j.title}>
-              <button className={i === step ? "is-on" : ""} onClick={() => setStep(i)} aria-pressed={i === step}>
-                <span className="pr-list__n">{i + 1}</span>
-                <span>
-                  <strong>{j.title}</strong>
-                  {i === step && <span className="pr-list__desc">{j.desc}</span>}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <p className="pr-note">Peças reais da campanha e do feed. Clique nas etapas.</p>
+        <Context>E-commerce de camisas · do calendário ao post publicado</Context>
+        <StepList items={STUDIO_STEPS} active={step} onPick={setStep} />
+        <p className="pr-note">Telas reais da ferramenta em uso. Clique nas etapas.</p>
       </div>
     </div>
+  )
+}
+
+function VideoPanel() {
+  const [step, setStep] = useState(0)
+  return (
+    <div className="pr-grid">
+      <div className="pr-stage pr-stage--center">
+        <figure className="pr-video">
+          <div className="pr-phone">
+            <video
+              src="/pratica/wisdom-video-ia.mp4"
+              poster="/pratica/wisdom-video-ia-poster.webp"
+              controls
+              playsInline
+              preload="none"
+              aria-label="Vídeo da Wisdom feito com IA: os leads subiram, as vendas não"
+            />
+          </div>
+          <figcaption>Reels da Wisdom · ouça com som</figcaption>
+        </figure>
+      </div>
+      <div className="pr-side">
+        <Context>Wisdom · vídeo de 33 s para Reels e LinkedIn</Context>
+        <StepList items={VIDEO_STEPS} active={step} onPick={setStep} />
+        <p className="pr-note">Sem câmera, sem estúdio. O mesmo processo serve para anúncios em vários formatos.</p>
+      </div>
+    </div>
+  )
+}
+
+function StepList({
+  items,
+  active,
+  onPick,
+}: {
+  items: { title: string; desc: string }[]
+  active: number
+  onPick: (i: number) => void
+}) {
+  return (
+    <ol className="pr-list">
+      {items.map((h, i) => (
+        <li key={h.title}>
+          <button className={i === active ? "is-on" : ""} onClick={() => onPick(i)} aria-pressed={i === active}>
+            <span className="pr-list__n">{i + 1}</span>
+            <span>
+              <strong>{h.title}</strong>
+              {i === active && <span className="pr-list__desc">{h.desc}</span>}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ol>
   )
 }

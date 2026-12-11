@@ -1502,16 +1502,15 @@ section[id] {
 /* ─── Na prática ─── */
 .pr-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   margin-bottom: 22px;
 }
 .pr-tab {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 10px;
-  row-gap: 2px;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
   text-align: left;
   padding: 14px 16px;
   border-radius: 14px;
@@ -1521,21 +1520,41 @@ section[id] {
   cursor: pointer;
   transition: border-color 180ms var(--ease-standard), background 180ms var(--ease-standard), color 180ms;
 }
-.pr-tab svg {
-  grid-row: span 2;
+.pr-tab__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.pr-tab__head svg {
+  flex: none;
   color: var(--wa-blue-300);
 }
 .pr-tab__label {
   font-size: 15px;
   font-weight: 600;
+  line-height: 1.25;
   color: var(--fg-1);
 }
-.pr-tab__client {
+.pr-tab__pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pr-tab__pillars span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--fg-3, #8a94a6);
+  color: var(--fg-2);
+}
+.pr-tab.is-on .pr-tab__pillars span {
+  border-color: rgba(59, 130, 246, 0.35);
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--wa-blue-300);
 }
 .pr-tab:hover {
   border-color: rgba(59, 130, 246, 0.3);
@@ -1878,9 +1897,18 @@ section[id] {
   }
 }
 
+@media (max-width: 1080px) {
+  .pr-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 @media (max-width: 900px) {
   .pr-tabs {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pr-tab__label {
+    font-size: 13.5px;
   }
   .pr-tab {
     padding: 11px 14px;
@@ -1895,8 +1923,7 @@ section[id] {
     margin: -12px 0 0 -12px;
     font-size: 11px;
   }
-  .pr-stage--form,
-  .pr-stage--jz {
+  .pr-stage--center {
     min-height: 0;
   }
 }
@@ -2004,5 +2031,67 @@ section[id] {
   }
   .ig-rail {
     overflow-x: auto;
+  }
+}
+
+/* Na prática · rodada 5: contexto, telas centralizadas, vídeos */
+.pr-context {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wa-blue-300);
+}
+.pr-stage--center {
+  min-height: 460px;
+  display: grid;
+  place-items: center;
+  padding: 24px 12px;
+  background: radial-gradient(80% 80% at 50% 40%, rgba(59, 130, 246, 0.12), transparent 70%);
+}
+.pr-form__item--antes,
+.pr-form__item--depois {
+  width: min(70%, 260px);
+}
+.pr-form figcaption,
+.pr-video figcaption {
+  margin-top: 12px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--fg-3);
+}
+.pr-phone video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+  background: #0b0f14;
+}
+.pr-form__item--depois .pr-phone video {
+  aspect-ratio: 1 / 2;
+  object-fit: cover;
+}
+.pr-video {
+  margin: 0;
+  width: min(72%, 270px);
+}
+.pr-video .pr-phone video {
+  aspect-ratio: 9 / 16;
+}
+.pr-shot--studio img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: pr-fade 420ms var(--ease-standard);
+}
+@media (max-width: 640px) {
+  .pr-tab {
+    padding: 11px 12px;
+  }
+  .pr-tab__pillars span {
+    font-size: 9.5px;
+    padding: 2px 6px;
   }
 }
