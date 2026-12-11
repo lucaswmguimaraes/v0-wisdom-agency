@@ -19,6 +19,8 @@ import { Footer } from "@/components/wisdom/footer"
 import { ContactForm } from "@/components/wisdom/contact-form"
 import { MobileStickyCta } from "@/components/wisdom/mobile-sticky-cta"
 import { HeroPanel } from "@/components/wisdom/hero-panel"
+import { Showcase } from "@/components/wisdom/showcase"
+import { InstagramFeed } from "@/components/wisdom/instagram-feed"
 import { Marquee } from "@/components/wisdom/marquee"
 import { WhatsAppCta, EmailCta } from "@/components/wisdom/contact-cta"
 import { Enhancements } from "@/components/wisdom/enhancements"
@@ -509,6 +511,24 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* ── Na prática ── */}
+        <section className="v3-section" id="na-pratica" aria-labelledby="pratica-title">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-head" data-reveal>
+              <Eyebrow>Na prática</Eyebrow>
+              <h2 id="pratica-title" className="v3-h2">
+                Por dentro do que <span className="v3-serif">a gente entrega.</span>
+              </h2>
+              <p className="v3-body">
+                Telas reais de projetos em produção. Clique para explorar cada parte.
+              </p>
+            </div>
+            <div data-reveal>
+              <Showcase />
+            </div>
+          </div>
+        </section>
+
         {/* ── Quem conduz ── */}
         <section className="v3-section" id="quem" aria-labelledby="quem-title">
           <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
@@ -648,6 +668,22 @@ export default function LandingPage() {
           </div>
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        </section>
+
+        {/* ── Instagram ── */}
+        <section className="v3-section v3-ig" id="conteudo" aria-labelledby="ig-title">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+            <div className="v3-head" data-reveal>
+              <Eyebrow>No Instagram</Eyebrow>
+              <h2 id="ig-title" className="v3-h2">
+                O que a gente <span className="v3-serif">publica toda semana.</span>
+              </h2>
+              <p className="v3-body">Bastidores de mídia, tracking e CRM, sem fórmula pronta.</p>
+            </div>
+          </div>
+          <div data-reveal>
+            <InstagramFeed />
+          </div>
         </section>
 
         {/* ── Contato ── */}

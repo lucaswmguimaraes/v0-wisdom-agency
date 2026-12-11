@@ -9,6 +9,7 @@ import { WhatsAppCta, EmailCta } from "./contact-cta"
 const navItems = [
   { href: "/#servicos", label: "Serviços" },
   { href: "/#cases", label: "Cases" },
+  { href: "/#na-pratica", label: "Na prática" },
   { href: "/#como-funciona", label: "Como funciona" },
   { href: "/#faq", label: "FAQ" },
   { href: "/content", label: "Conteúdo" },
@@ -17,16 +18,35 @@ const navItems = [
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
 
+  // Some ao rolar para baixo, volta fixo assim que a pessoa rola para cima.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
+    let lastY = window.scrollY
+    let ticking = false
+    const update = () => {
+      const y = window.scrollY
+      setScrolled(y > 8)
+      const delta = y - lastY
+      if (y < 120) setHidden(false)
+      else if (delta > 6) setHidden(true)
+      else if (delta < -6) setHidden(false)
+      if (Math.abs(delta) > 6) lastY = y
+      ticking = false
+    }
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true
+        window.requestAnimationFrame(update)
+      }
+    }
+    update()
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
   return (
-    <header className={`v3-header ${scrolled ? "is-scrolled" : ""}`}>
+    <header className={`v3-header ${scrolled ? "is-scrolled" : ""} ${hidden && !mobileMenuOpen ? "is-hidden" : ""}`}>
       <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
         <div className="flex h-[68px] items-center gap-8">
           <Link href="/" className="flex-shrink-0" aria-label="Wisdom Agency, página inicial">
